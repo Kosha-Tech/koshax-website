@@ -1,0 +1,123 @@
+---
+// 09 Works with what you use. Figma node 8397:1469 (app grid: 8415:427).
+// The grid is 6 x 5: twelve sharp app tiles in the middle 4 x 3 block, ringed by
+// eighteen blurred decorative tiles that fade out towards the corners.
+import SectionHead from './SectionHead.astro';
+
+const apps = [
+  'WhatsApp', 'Phone call', 'Telegram', 'Voice note',
+  'Gmail', 'Outlook', 'Google Calendar', 'Contacts',
+  'Apple Health', 'Health Connect', 'Camera photo', 'PDF',
+];
+const file = (name: string) => `/v2/works-with/${name.toLowerCase().replace(/\s+/g, '-')}.svg`;
+
+// Blurred tiles in reading order around the ring. ring: corner | edge (top/bottom rows) | inner (side columns).
+const blurred = [
+  ['#6f8fd8', '#4a6cc4', 'corner'], ['#f2f3f6', '#e4e6ec', 'edge'], ['#7fb2ff', '#4b8df8', 'edge'],
+  ['#f4f4f6', '#e9e9ee', 'edge'], ['#c9d3c0', '#a9b89c', 'edge'], ['#6ea0ff', '#3b78f0', 'corner'],
+  ['#3a3b40', '#1f2024', 'inner'], ['#a6e07a', '#6cc04a', 'inner'],
+  ['#9aa7c7', '#6f7ea6', 'inner'], ['#f2f2f5', '#e2e3e8', 'inner'],
+  ['#ff9a8b', '#f26b5b', 'inner'], ['#8fc8ff', '#56a6f5', 'inner'],
+  ['#2d2e33', '#141518', 'corner'], ['#ffd36b', '#f4b400', 'edge'], ['#b9a6f2', '#8d74e6', 'edge'],
+  ['#5fd3a8', '#25b27f', 'edge'], ['#4b4f5a', '#2b2e35', 'edge'], ['#e9eef8', '#d5dcec', 'corner'],
+];
+---
+
+<section class="works" aria-labelledby="works-title">
+  <div class="v2-container works__grid">
+    <div class="works__text">
+      <SectionHead
+        id="works-title"
+        eyebrow="Works with what you use"
+        title="No new gadgets."
+        accent="Nothing to change."
+        breakBefore
+      />
+      <p class="v2-lede works__lede" data-sr>Kosha connects to the phone, apps and inbox your family already has.</p>
+      <p class="works__list" data-sr>WhatsApp, phone calls, Telegram and voice notes for parents. Gmail, Outlook, Google Calendar and Contacts. Apple Health, Health Connect, photos and PDFs.</p>
+    </div>
+
+    <div class="apps" data-sr>
+      {blurred.map(([from, to, ring]) => (
+        <span class:list={['blur', ring]} style={`--from:${from};--to:${to}`} aria-hidden="true"></span>
+      ))}
+      <ul class="apps__sharp">
+        {apps.map((name) => (
+          <li><img src={file(name)} width="80" height="80" alt={name} loading="lazy" /></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .works {
+    --tile: clamp(64px, 5.56vw, 80px);
+    --gap: calc(var(--tile) * 0.3);
+    padding-block: clamp(56px, 5vw, 72px);
+  }
+  .works__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 440px) auto;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: 40px;
+  }
+  /* SectionHead reserves a lede column; here the lede sits under the title. */
+  .works__text :global(.head) { grid-template-columns: 1fr; }
+  .works__text :global(.v2-display) { font-size: clamp(38px, 3.9vw, 56px); }
+  .works__lede { margin-top: 28px; }
+  .works__list {
+    margin-top: 28px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: rgba(74, 85, 120, 0.8);
+  }
+
+  /* 6 x 5 grid; the sharp list takes the middle block, blurred tiles auto-fill the ring */
+  .apps {
+    display: grid;
+    grid-template-columns: repeat(6, var(--tile));
+    grid-auto-rows: var(--tile);
+    gap: var(--gap);
+  }
+  .apps__sharp {
+    grid-area: 2 / 2 / 5 / 6;
+    display: grid;
+    grid-template-columns: repeat(4, var(--tile));
+    grid-auto-rows: var(--tile);
+    gap: var(--gap);
+  }
+  .apps__sharp li {
+    border-radius: calc(var(--tile) / 4);
+    box-shadow: 0 1px 2px rgba(43, 48, 102, 0.06), 0 8px 20px rgba(43, 48, 102, 0.1);
+  }
+  .apps__sharp img { width: 100%; height: 100%; }
+
+  .blur {
+    position: relative;
+    border-radius: calc(var(--tile) / 4);
+    background: linear-gradient(var(--from), var(--to));
+  }
+  /* a soft glyph inside each blurred tile */
+  .blur::after {
+    content: '';
+    position: absolute;
+    inset: 32%;
+    border-radius: 30%;
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .blur.inner { filter: blur(9px); opacity: 0.75; }
+  .blur.edge { filter: blur(12px); opacity: 0.6; }
+  .blur.corner { filter: blur(15px); opacity: 0.45; }
+
+  @media (max-width: 1000px) {
+    .works { --tile: 80px; --gap: 24px; padding-block: var(--v2-section-pad); }
+    .works__grid { grid-template-columns: minmax(0, 1fr); row-gap: 48px; }
+    .apps { display: block; }
+    .blur { display: none; }
+  }
+  @media (max-width: 480px) {
+    .apps__sharp { grid-template-columns: repeat(3, var(--tile)); justify-content: start; }
+  }
+</style>

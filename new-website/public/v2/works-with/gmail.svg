@@ -1,0 +1,26 @@
+<svg width="80" height="80" viewBox="20 12 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g>
+<g id="09 Works with what you use">
+<g id="App grid">
+<g id="Gmail">
+<g clip-path="url(#clip0_8297_328)">
+<rect x="20" y="12" width="80" height="80" rx="20" fill="white"/>
+<g id="Glyph">
+<path id="Vector" d="M36 42H47V70H40C37.3333 70 36 68.6667 36 66V42Z" fill="#4285F4"/>
+<path id="Vector_2" d="M73 42H84V66C84 68.6667 82.6667 70 80 70H73V42Z" fill="#34A853"/>
+<path id="Vector_3" d="M36 39.9999C36 35.9999 38 34.8333 42 36.4999L60 49.9999L78 36.4999C82 34.8333 84 35.9999 84 39.9999V43.9999L60 61.9999L36 43.9999V39.9999Z" fill="#EA4335"/>
+<path id="Vector_4" d="M73 43.1997L78.5 39.0997C82.1667 36.3663 84 36.833 84 40.4997V43.9997L73 52.1997V43.1997Z" fill="#FBBC04"/>
+<path id="Vector_5" d="M36 40.4997C36 36.833 37.8333 36.3663 41.5 39.0997L47 43.1997V52.1997L36 43.9997V40.4997Z" fill="#C5221F"/>
+</g>
+</g>
+<rect x="20.5" y="12.5" width="79" height="79" rx="19.5" stroke="#0F1433" stroke-opacity="0.06"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_8297_328">
+<rect x="20" y="12" width="80" height="80" rx="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>

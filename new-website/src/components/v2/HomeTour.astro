@@ -1,0 +1,485 @@
+---
+// 01 Home stage + the 8-step home tour (Figma: hero 8397:384, steps 8298:1707..4209).
+//
+// Desktop with JS: the stage pins while you scroll through 9 states
+// (0 = hero, 1..8 = tour steps). Each state moves a "camera" over the house:
+// a translate + scale of the house layers, with the rooms not in focus dimmed.
+// All positions are in the 1440x900 Figma artboard; the artboard is scaled to
+// fit the viewport.
+// Mobile, or no JS: the hero shows the whole house and the tour becomes a list.
+
+import Arrow from './Arrow.astro';
+
+// House layers, one per Figma zone, all sharing the house's top-left origin.
+const zones = [
+  { id: 'shell', w: 940 },
+  { id: 'parents', w: 900 },
+  { id: 'living', w: 900 },
+  { id: 'kitchen', w: 900 },
+  { id: 'kids', w: 900 },
+  { id: 'study', w: 903 },
+  { id: 'balcony', w: 900 },
+  { id: 'front-door', w: 900 },
+];
+
+// Hero hotspots, in house coordinates (Figma hero coords minus the house at 500,150).
+// A mix of health, home and money, so the house reads as a whole household.
+const hotspots = [
+  { name: 'Pill box', detail: '2 doses today', pin: [562, 189], label: [412, 133], warn: false },
+  { name: 'Kitchen', detail: 'gas refill arrives Thu', pin: [647.3, 224.5], label: [664, 190], warn: false },
+  { name: 'Kids’ desk', detail: 'school fees due 10 Jan', pin: [403, 284], label: [253, 234], warn: true },
+  { name: 'Study', detail: 'credit card due 28 Dec', pin: [808, 328], label: [677, 270], warn: true },
+  { name: 'Wi-Fi', detail: 'renews 2 Jan', pin: [451.6, 437.4], label: [260, 402], warn: false },
+  { name: 'Balcony', detail: 'Papa walked 1,800 steps', pin: [618, 423], label: [640, 466], warn: false },
+  { name: 'Front door', detail: 'electricity bill paid', pin: [432.4, 483.6], label: [300, 500], warn: false },
+];
+
+type Step = {
+  title: string;
+  body: string;
+  cam: [number, number, number];   // house x, y, scale in the artboard
+  focus?: string;                  // zone in focus (others dimmed)
+  info?: { x: number; y: number; rows: [string, string][] };
+  pin?: [number, number];
+  leader?: { x: number; y: number; d: string };
+  progress?: { label: string; value: number; text: string; stats: string };
+};
+
+// Copy and camera positions from the Figma tour frames.
+const steps: Step[] = [
+  { title: 'First, Kai gets to know your home', body: 'In the first week, add the people, medicines, bills and policies. It takes a few minutes each.',
+    cam: [321.3, 40.5, 1.167], progress: { label: 'Getting to know your home', value: 64, text: '64%', stats: '3 people · 4 medicines · 5 bills · 1 policy' } },
+  { title: 'Medicines go on time', body: 'Kai reminds Papa on WhatsApp at the times he chose. He replies with a word or his BP, and you see it.',
+    cam: [-41.8, 38.2, 1.889], focus: 'parents', pin: [1018.9, 395.2],
+    info: { x: 1100, y: 185.2, rows: [['Morning dose', 'Telmisartan 40 mg · taken 8:05 am'], ['BP this morning', '128/82 · back to his usual']] },
+    leader: { x: 1018.9, y: 225.2, d: 'M 0 170 C 40 130 41.1 20 81.1 0' } },
+  // Not in the Figma tour frames: added so the tour covers household bills.
+  // Camera puts the Wi-Fi router on the TV console (house 451.6, 437.4) at artboard (1000, 500).
+  { title: 'Home bills, never late', body: 'Electricity, Wi-Fi, phone and society maintenance. Kai finds each bill in your inbox and reminds you before it’s due.',
+    cam: [146.9, -326.3, 1.889], focus: 'living', pin: [1000, 500],
+    info: { x: 1090, y: 290, rows: [['Electricity', 'Paid 18 Dec · ₹2,340'], ['Wi-Fi', 'Renews 2 Jan · ₹799']] },
+    leader: { x: 1000, y: 330, d: 'M 0 170 C 40 130 50 20 90 0' } },
+  { title: 'Refills and deliveries, on time', body: 'Kai notices when medicines or the gas run low and can reorder, so nobody runs out.',
+    cam: [87.8, -363, 1.889], focus: 'front-door', pin: [877.6, 510.8],
+    info: { x: 967.6, y: 300.8, rows: [['Mummy’s refill', 'Arrives today, 1:00 pm'], ['Gas cylinder', 'Booked, arrives Thu']] },
+    leader: { x: 877.6, y: 340.8, d: 'M 0 170 C 40 130 50 20 90 0' } },
+  { title: 'Food that suits everyone', body: 'A meal plan that keeps Papa’s salt low and Mummy’s sugar steady, with one grocery list.',
+    cam: [-271.4, -87.6, 1.889], focus: 'kitchen', pin: [948.2, 313.6],
+    info: { x: 1038.2, y: 120, rows: [['Tonight', 'Low-salt dal, extra roti for Aarav'], ['Groceries', 'Methi and karela added']] },
+    leader: { x: 948.2, y: 160, d: 'M 0 153.6 C 40 113.6 50 20 90 0' } },
+  { title: 'Kids never miss a vaccine, or a fee', body: 'Vaccines, fevers and school fees for each child, with the next one always in view.',
+    cam: [358.7, -125, 1.889], focus: 'kids', pin: [1119, 412.2],
+    info: { x: 1100, y: 202.2, rows: [['Aarav’s flu shot', 'Fri, 3:00 pm · slot held'], ['School fees', '₹18,500 due 10 Jan']] },
+    leader: { x: 1090.3, y: 242.2, d: 'M 28.7 170 C 68.7 130 -30.3 20 9.7 0' } },
+  { title: 'Cards, insurance and renewals, settled', body: 'Credit cards, insurance and claims in one thread, with reminders before anything is due.',
+    cam: [-512.9, -261, 1.889], focus: 'study', pin: [1013, 357.8],
+    info: { x: 1100, y: 147.8, rows: [['Credit card', '₹12,400 due 28 Dec'], ['Health insurance', 'Renews 14 Jan · ₹18,200']] },
+    leader: { x: 1013, y: 187.8, d: 'M 0 170 C 40 130 47 20 87 0' } },
+  { title: 'Your whole home, in one place', body: 'From the front door to the balcony, Kai keeps track of health, home and money, and tells you early.',
+    // Figma zooms this step to 1.056x; at that size the Study label leaves the
+    // artboard, so the final step reuses the hero framing.
+    cam: [500, 150, 1], progress: { label: 'Getting to know your home', value: 100, text: 'Done', stats: '5 people · 6 medicines · 9 bills · 2 policies' } },
+];
+const HERO_CAM: [number, number, number] = [500, 150, 1];
+const pad = (n: number) => String(n).padStart(2, '0');
+const camData = JSON.stringify([HERO_CAM, ...steps.map((s) => s.cam)]);
+const focusData = JSON.stringify([null, ...steps.map((s) => s.focus ?? null)]);
+---
+
+<section class="tour" id="home" aria-label="Kosha home tour" data-cams={camData} data-focus={focusData}>
+  <div class="tour__track">
+    <div class="tour__stage" data-step="0">
+      <div class="tour__bg" aria-hidden="true"></div>
+
+      <div class="tour__art">
+        <span class="glow glow--a" aria-hidden="true"></span>
+        <span class="glow glow--b" aria-hidden="true"></span>
+        <span class="glow glow--c" aria-hidden="true"></span>
+
+        <div class="house" role="img" aria-label="A cutaway of a family home: parents’ room, living room, kitchen, kids’ room, study and balcony, with Kai’s notes on each.">
+          {zones.map((z) => (
+            <img class="zone" data-zone={z.id} src={`/v2/home/${z.id}.svg`} width={z.w} height="684" alt="" decoding="async" fetchpriority={z.id === 'shell' ? 'high' : 'auto'} />
+          ))}
+          <ul class="hotspots">
+            {hotspots.map((h) => (
+              <li>
+                <span class="pin pin--sm" style={`left:${h.pin[0]}px;top:${h.pin[1]}px`} aria-hidden="true"></span>
+                <span class="hotspot" style={`left:${h.label[0]}px;top:${h.label[1]}px`}>
+                  <img src={`/v2/ui/dot-${h.warn ? 'amber' : 'green'}.svg`} width="18" height="18" alt="" />
+                  <b>{h.name}</b><span class:list={['hotspot__d', { warn: h.warn }]}>· {h.detail}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- Per-step callouts: leader line, pin and info card -->
+        <svg class="leaders" viewBox="0 0 1440 900" width="1440" height="900" aria-hidden="true">
+          {steps.map((s, i) => s.leader && (
+            <path class="leader" data-for={i + 1} d={s.leader.d} transform={`translate(${s.leader.x} ${s.leader.y})`} />
+          ))}
+        </svg>
+        {steps.map((s, i) => s.pin && (
+          <span class="pin pin--lg callout" data-for={i + 1} style={`left:${s.pin[0]}px;top:${s.pin[1]}px`} aria-hidden="true"></span>
+        ))}
+        {steps.map((s, i) => s.info && (
+          <dl class="info callout" data-for={i + 1} style={`left:${s.info.x}px;top:${s.info.y}px`}>
+            {s.info.rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+        ))}
+
+        <!-- State 0: the hero copy -->
+        <div class="hero" data-for="0">
+          <h1 class="hero__title">Everything your<br />family runs on,<br />finds one <span class="v2-serif">home.</span></h1>
+          <p class="hero__lede">Kai keeps track of medicines, bills, groceries, school fees and renewals around your home, so you can focus on the people in it.</p>
+          <div class="hero__ctas">
+            <a class="v2-btn v2-btn--primary download-trigger" href="/download" data-placement="v2-hero">
+              Get the app <span class="v2-btn__arrow"><Arrow /></span>
+            </a>
+            <a class="v2-btn v2-btn--ghost js-tour-start" href="#tour-list">
+              Walk through the home <span class="v2-btn__arrow"><Arrow /></span>
+            </a>
+          </div>
+        </div>
+
+        <!-- States 1..8: the tour cards, stacked; the active one shows -->
+        <ol class="cards">
+          {steps.map((s, i) => (
+            <li class="card" data-for={i + 1} aria-current={i === 0 ? 'step' : undefined}>
+              <div class="card__top">
+                <span class="card__kicker">Home tour</span>
+                <span class="card__r"><span>{pad(i + 1)} / 08</span><a class="js-tour-skip" href="#after-tour">Skip</a></span>
+              </div>
+              <div class="card__dashes" aria-hidden="true">
+                {steps.map((_, j) => <span class:list={{ on: j <= i, now: j === i }}></span>)}
+              </div>
+              <h2 class="card__title">{s.title}</h2>
+              <p class="card__body">{s.body}</p>
+              {s.progress && (
+                <div class="card__progress">
+                  <div class="card__pl"><span>{s.progress.label}</span><span class="v">{s.progress.text}</span></div>
+                  <div class="card__bar"><span style={`width:${s.progress.value}%`}></span></div>
+                  <p class="card__stats">{s.progress.stats}</p>
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <p class="scroll-hint" aria-hidden="true"><img src="/v2/ui/mouse.svg" width="18" height="18" alt="" />Scroll to walk through the home</p>
+    </div>
+  </div>
+
+  <!-- List version of the tour: mobile, no JS -->
+  <div class="tour-list v2-container" id="tour-list">
+    <p class="v2-eyebrow">Home tour</p>
+    <ol>
+      {steps.map((s, i) => (
+        <li class="tl-item">
+          <span class="tl-n">{pad(i + 1)} / 08</span>
+          <h3 class="v2-card-title">{s.title}</h3>
+          <p class="v2-card-body">{s.body}</p>
+          {s.info && (
+            <dl class="tl-info">
+              {s.info.rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+            </dl>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+  <span id="after-tour"></span>
+</section>
+
+<style>
+  /* ---------- Stage + artboard ---------- */
+  .tour__stage {
+    position: relative;
+    height: max(100svh, 720px);
+    overflow: hidden;
+    background: var(--v2-surface);
+  }
+  .tour__bg {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(45, 49, 166, 0.16) 1px, transparent 1.3px);
+    background-size: 28px 28px;
+    background-position: 12px 12px;
+  }
+  .tour__art {
+    --k: 0.78;
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 1440px; height: 900px;
+    transform: translate(-50%, -50%) scale(var(--k));
+  }
+  @media (min-width: 1200px) and (min-height: 800px) { .tour__art { --k: 0.86; } }
+  @media (min-width: 1400px) and (min-height: 880px) { .tour__art { --k: 1; } }
+
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+  .glow--a { left: 820px; top: -80px; width: 760px; height: 520px; background: rgba(199, 215, 254, 0.7); }
+  .glow--b { left: 1060px; top: 420px; width: 520px; height: 460px; background: rgba(224, 231, 255, 0.8); }
+  .glow--c { left: 600px; top: 520px; width: 420px; height: 320px; background: rgba(244, 235, 255, 0.8); }
+
+  /* ---------- House + camera ---------- */
+  .house {
+    position: absolute; left: 0; top: 0;
+    width: 900px; height: 684px;
+    transform-origin: 0 0;
+    transform: translate(500px, 150px);
+    transition: transform 1100ms cubic-bezier(0.22, 0.7, 0.2, 1);
+    will-change: transform;
+  }
+  .zone {
+    position: absolute; left: 0; top: 0;
+    max-width: none; height: 684px;
+    transition: opacity 600ms ease;
+  }
+
+  /* ---------- Pins, hotspots, callouts ---------- */
+  .pin {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(68, 76, 231, 0.18);
+    transform: translate(-50%, -50%);
+  }
+  .pin::after {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #fff; border: 2.5px solid var(--v2-primary);
+    transform: translate(-50%, -50%);
+  }
+  .pin--sm { width: 20px; height: 20px; }
+  .pin--lg { width: 30px; height: 30px; }
+  .pin::before {
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    background: rgba(68, 76, 231, 0.18);
+    animation: pulse 2.4s ease-out infinite;
+  }
+  @keyframes pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.2); opacity: 0; } }
+
+  .hotspots { position: absolute; inset: 0; transition: opacity 400ms ease; }
+  .hotspot {
+    position: absolute;
+    display: flex; align-items: center; gap: 8px;
+    height: 32px; padding: 7px 12px 7px 8px;
+    border-radius: var(--v2-r-pill);
+    background: #fff;
+    box-shadow: 0 16px 34px -12px rgba(28, 31, 89, 0.14);
+    font-size: 13px; line-height: normal; white-space: nowrap;
+  }
+  .hotspot b { font-weight: 600; }
+  .hotspot__d { color: var(--v2-on-surface-var); margin-left: -2px; }
+  .hotspot__d.warn { color: #b54708; }
+
+  .leaders { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+  .leader { fill: none; stroke: var(--v2-primary); stroke-width: 1.5; stroke-dasharray: 3 5; }
+  .callout, .leader { opacity: 0; transition: opacity 450ms ease 250ms; }
+
+  .info {
+    position: absolute; width: 300px; margin: 0;
+    display: grid; gap: 10px;
+    padding: 16px 18px;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 16px 34px -12px rgba(28, 31, 89, 0.14);
+    line-height: normal;
+  }
+  .info div { display: grid; gap: 2px; }
+  .info dt { font-size: 12px; font-weight: 500; color: var(--v2-muted); }
+  .info dd { margin: 0; font-size: 15px; font-weight: 600; }
+
+  /* ---------- Hero copy (state 0) ---------- */
+  .hero { position: absolute; left: 100px; top: 230px; width: 560px; transition: opacity 400ms ease, transform 400ms ease; }
+  .hero__title {
+    font-size: 80px; font-weight: 400; line-height: 1.02; letter-spacing: -0.035em;
+    margin-left: -4px;
+  }
+  .hero__title .v2-serif { letter-spacing: -0.002em; }
+  .hero__lede { margin-top: 24px; width: 440px; font-size: 20px; line-height: 1.55; color: var(--v2-on-surface-var); }
+  .hero__ctas { display: flex; gap: 12px; margin-top: 33px; }
+
+  /* ---------- Tour cards (states 1..8) ---------- */
+  .cards { position: absolute; left: 100px; top: 250px; width: 420px; }
+  .card {
+    position: absolute; inset: 0 auto auto 0; width: 420px;
+    display: grid; gap: 14px;
+    padding: 24px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid #fff;
+    box-shadow: 0 16px 34px -12px rgba(28, 31, 89, 0.14);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    opacity: 0; visibility: hidden; transform: translateY(10px);
+    transition: opacity 400ms ease, transform 400ms ease, visibility 0s linear 400ms;
+  }
+  .card__top { display: flex; justify-content: space-between; font-size: 13px; line-height: normal; }
+  .card__kicker { font-weight: 500; color: var(--v2-primary); letter-spacing: 0.06em; }
+  .card__r { display: flex; gap: 10px; color: var(--v2-on-surface-var); }
+  .card__r a { color: var(--v2-muted); }
+  .card__r a:hover { color: var(--v2-on-surface); }
+  .card__dashes { display: flex; gap: 4px; }
+  .card__dashes span { width: 14px; height: 3px; border-radius: 2px; background: var(--v2-outline); }
+  .card__dashes span.on { background: var(--v2-primary); }
+  .card__dashes span.now { width: 24px; }
+  .card__title { font-size: 34px; font-weight: 400; line-height: 1.1; letter-spacing: -0.025em; }
+  .card__body { font-size: 16px; line-height: 1.55; color: var(--v2-on-surface-var); }
+  .card__progress { display: grid; gap: 8px; }
+  .card__pl { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; line-height: normal; }
+  .card__pl .v { color: var(--v2-primary); }
+  .card__bar { height: 4px; border-radius: 2px; background: var(--v2-outline); overflow: hidden; }
+  .card__bar span { display: block; height: 100%; border-radius: 2px; background: var(--v2-primary); }
+  .card__stats { font-size: 13px; color: var(--v2-on-surface-var); line-height: normal; }
+
+  .scroll-hint {
+    position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--v2-on-surface-var);
+    transition: opacity 300ms ease;
+  }
+
+  /* ---------- State switching ---------- */
+  /* Without the pinned tour (no JS / mobile): hero state only. */
+  .card, .callout, .leader { pointer-events: none; }
+  .tour.is-pinned .tour__track { height: calc(100svh * 9); }
+  .tour.is-pinned .tour__stage { position: sticky; top: 0; height: 100svh; }
+  .tour.is-pinned .tour-list { display: none; }
+  .tour__stage:not([data-step='0']) .hero { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+  .tour__stage:not([data-step='0']) .scroll-hint { opacity: 0; }
+  .tour__stage:not([data-step='0']):not([data-step='8']) .hotspots { opacity: 0; }
+  .tour__stage .card.is-active { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity 400ms ease 150ms, transform 400ms ease 150ms, visibility 0s; }
+  .tour__stage .callout.is-active, .tour__stage .leader.is-active { opacity: 1; }
+  .zone.is-dim { opacity: 0.22; }
+  .zone.is-dim[data-zone='shell'] { opacity: 0.55; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .house, .zone, .card, .callout, .leader, .hero, .hotspots { transition: none !important; }
+    .pin::before { animation: none; }
+  }
+
+  /* ---------- List version ---------- */
+  .tour-list { padding-block: 24px 72px; }
+  .tour-list ol { display: grid; gap: 14px; margin-top: 16px; counter-reset: none; }
+  .tl-item {
+    display: grid; gap: 8px;
+    padding: 22px;
+    border-radius: 22px;
+    background: #fff;
+    border: 1px solid var(--v2-outline);
+  }
+  .tl-n { font-size: 13px; color: var(--v2-muted); }
+  .tl-info { display: grid; gap: 8px; margin: 6px 0 0; padding: 14px 16px; border-radius: 16px; background: var(--v2-primary-container); }
+  .tl-info dt { font-size: 12px; font-weight: 500; color: var(--v2-muted); }
+  .tl-info dd { margin: 0; font-size: 15px; font-weight: 600; }
+  @media (min-width: 900px) { .tour-list ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* ---------- Mobile hero: text, then the whole house ---------- */
+  @media (max-width: 1023px) {
+    .tour { overflow-x: clip; }
+    .tour__stage { height: auto; overflow: visible; padding: 112px var(--v2-gutter) 24px; }
+    .tour__art { position: static; width: auto; height: auto; transform: none; display: flex; flex-direction: column; }
+    .glow, .leaders, .callout, .cards, .scroll-hint, .hotspots { display: none; }
+    .hero { position: static; width: auto; order: 1; }
+    .hero__title { font-size: clamp(44px, 11vw, 64px); margin-left: 0; }
+    .hero__lede { width: auto; font-size: 18px; }
+    .hero__ctas { flex-wrap: wrap; }
+    .house {
+      order: 2; position: relative; transform: none !important;
+      /* The drawing spans x 135..925 of the 900px frame: scale and shift so the
+         house itself fills the column. */
+      width: 114%; height: auto; aspect-ratio: 900 / 684;
+      margin: 28px 0 -6% -17%;
+    }
+    .zone { width: calc(var(--zw, 900) / 900 * 100%); height: auto; }
+  }
+</style>
+
+<script>
+  // Pinned home tour: maps scroll position inside the tall track to one of 9
+  // states and moves the camera. Only on wide screens.
+  const section = document.querySelector<HTMLElement>('.tour');
+  const stage = section?.querySelector<HTMLElement>('.tour__stage');
+  const art = section?.querySelector<HTMLElement>('.tour__art');
+  const house = section?.querySelector<HTMLElement>('.house');
+
+  if (section && stage && art && house) {
+    const cams: [number, number, number][] = JSON.parse(section.dataset.cams || '[]');
+    const focus: (string | null)[] = JSON.parse(section.dataset.focus || '[]');
+    const zones = [...house.querySelectorAll<HTMLElement>('.zone')];
+    const parts = [...stage.querySelectorAll<HTMLElement | SVGElement>('[data-for]')];
+    const STATES = cams.length; // 9
+    const wide = window.matchMedia('(min-width: 1024px)');
+    let current = -1;
+
+    const fit = () => {
+      const k = Math.min(window.innerWidth / 1440, window.innerHeight / 900, 1.25);
+      art.style.setProperty('--k', String(k));
+    };
+
+    const show = (i: number) => {
+      if (i === current) return;
+      current = i;
+      stage.dataset.step = String(i);
+      const [x, y, s] = cams[i];
+      house.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+      const f = focus[i];
+      zones.forEach((z) => z.classList.toggle('is-dim', !!f && z.dataset.zone !== f));
+      parts.forEach((p) => {
+        const on = p.getAttribute('data-for') === String(i);
+        p.classList.toggle('is-active', on);
+        if (p.classList.contains('card')) p.toggleAttribute('aria-current', on);
+      });
+    };
+
+    const trackTop = () => section.getBoundingClientRect().top + window.scrollY;
+    const onScroll = () => {
+      const run = section.querySelector<HTMLElement>('.tour__track')!.offsetHeight - window.innerHeight;
+      const p = Math.min(1, Math.max(0, (window.scrollY - trackTop()) / Math.max(1, run)));
+      show(Math.min(STATES - 1, Math.floor(p * STATES)));
+    };
+    const scrollToState = (i: number, behavior: ScrollBehavior = 'smooth') => {
+      const run = section.querySelector<HTMLElement>('.tour__track')!.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: trackTop() + ((i + 0.5) / STATES) * run, behavior });
+    };
+
+    const setMode = () => {
+      if (wide.matches) {
+        section.classList.add('is-pinned');
+        fit();
+        onScroll();
+      } else {
+        section.classList.remove('is-pinned');
+        art.style.removeProperty('--k');
+        house.style.transform = '';
+        current = -1;
+        stage.dataset.step = '0';
+      }
+    };
+
+    // Mobile house layers keep their own widths relative to the 900px house.
+    zones.forEach((z) => z.style.setProperty('--zw', z.getAttribute('width') || '900'));
+
+    window.addEventListener('scroll', () => { if (wide.matches) onScroll(); }, { passive: true });
+    window.addEventListener('resize', () => { if (wide.matches) fit(); });
+    wide.addEventListener('change', setMode);
+    setMode();
+
+    // Deep link to a tour step: /v2#tour-3
+    const deep = /^#tour-([1-8])$/.exec(location.hash);
+    if (deep && wide.matches) scrollToState(Number(deep[1]), 'auto');
+
+    section.querySelector('.js-tour-start')?.addEventListener('click', (e) => {
+      if (!wide.matches) return;
+      e.preventDefault();
+      scrollToState(1);
+    });
+    section.querySelectorAll('.js-tour-skip').forEach((a) =>
+      a.addEventListener('click', (e) => {
+        if (!wide.matches) return;
+        e.preventDefault();
+        const after = section.offsetTop + section.offsetHeight;
+        window.scrollTo({ top: after, behavior: 'smooth' });
+      })
+    );
+  }
+</script>

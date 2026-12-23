@@ -1,0 +1,26 @@
+<svg width="80" height="80" viewBox="20 12 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g>
+<g id="09 Works with what you use">
+<g id="App grid">
+<g id="Apple Health">
+<g clip-path="url(#clip0_8297_328)">
+<rect x="20" y="12" width="80" height="80" rx="20" fill="white"/>
+<g id="Glyph">
+<path id="Vector" d="M71 49.6875L69.1875 48.0375C62.75 42.2 58.5 38.35 58.5 33.625C58.5 29.775 61.525 26.75 65.375 26.75C67.55 26.75 69.6375 27.7625 71 29.3625C72.3625 27.7625 74.45 26.75 76.625 26.75C80.475 26.75 83.5 29.775 83.5 33.625C83.5 38.35 79.25 42.2 72.8125 48.05L71 49.6875Z" fill="url(#paint0_linear_8297_328)"/>
+</g>
+</g>
+<rect x="20.5" y="12.5" width="79" height="79" rx="19.5" stroke="#0F1433" stroke-opacity="0.06"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_8297_328" x1="106" y1="40.5" x2="138.5" y2="73" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF6B8F"/>
+<stop offset="1" stop-color="#FF2D55"/>
+</linearGradient>
+<clipPath id="clip0_8297_328">
+<rect x="20" y="12" width="80" height="80" rx="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>

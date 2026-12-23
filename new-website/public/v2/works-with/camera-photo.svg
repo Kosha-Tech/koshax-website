@@ -1,0 +1,31 @@
+<svg width="80" height="80" viewBox="20 12 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g>
+<g id="09 Works with what you use">
+<g id="App grid">
+<g id="Camera photo">
+<g clip-path="url(#clip0_8297_328)">
+<rect x="20" y="12" width="80" height="80" rx="20" fill="url(#paint0_linear_8297_328)"/>
+<g id="Glyph">
+<path id="Vector" d="M78 39H42C38.134 39 35 42.134 35 46V66C35 69.866 38.134 73 42 73H78C81.866 73 85 69.866 85 66V46C85 42.134 81.866 39 78 39Z" fill="#2C2C2E"/>
+<path id="Vector_2" d="M62 33H52C50.3431 33 49 34.3431 49 36V39C49 40.6569 50.3431 42 52 42H62C63.6569 42 65 40.6569 65 39V36C65 34.3431 63.6569 33 62 33Z" fill="#2C2C2E"/>
+<path id="Vector_3" d="M60 67.5C66.3513 67.5 71.5 62.3513 71.5 56C71.5 49.6487 66.3513 44.5 60 44.5C53.6487 44.5 48.5 49.6487 48.5 56C48.5 62.3513 53.6487 67.5 60 67.5Z" fill="#4A4A4E"/>
+<path id="Vector_4" d="M60 63.5C64.1421 63.5 67.5 60.1421 67.5 56C67.5 51.8579 64.1421 48.5 60 48.5C55.8579 48.5 52.5 51.8579 52.5 56C52.5 60.1421 55.8579 63.5 60 63.5Z" fill="#151517"/>
+<path id="Vector_5" d="M57.2 55.4C58.415 55.4 59.4 54.415 59.4 53.2C59.4 51.985 58.415 51 57.2 51C55.985 51 55 51.985 55 53.2C55 54.415 55.985 55.4 57.2 55.4Z" fill="white" fill-opacity="0.6"/>
+<path id="Vector_6" d="M76.9998 48.1998C78.2148 48.1998 79.1998 47.2148 79.1998 45.9998C79.1998 44.7848 78.2148 43.7998 76.9998 43.7998C75.7848 43.7998 74.7998 44.7848 74.7998 45.9998C74.7998 47.2148 75.7848 48.1998 76.9998 48.1998Z" fill="#FFD60A"/>
+</g>
+</g>
+<rect x="20.5" y="12.5" width="79" height="79" rx="19.5" stroke="#0F1433" stroke-opacity="0.06"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_8297_328" x1="60" y1="12" x2="60" y2="92" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F4F4F6"/>
+<stop offset="1" stop-color="#D3D4DA"/>
+</linearGradient>
+<clipPath id="clip0_8297_328">
+<rect x="20" y="12" width="80" height="80" rx="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>

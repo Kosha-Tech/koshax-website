@@ -1,0 +1,47 @@
+---
+// The header every v2 section opens with: eyebrow, a display title whose last
+// words are set in the italic serif, and an optional lede on the right.
+// Title: plain words go in `title`, the serif words in `accent`. Put the accent
+// first with accentFirst (e.g. "Everyone *decides* what they share").
+interface Props {
+  eyebrow: string;
+  title: string;
+  accent: string;
+  after?: string;       // plain words after the accent
+  lede?: string;
+  id?: string;
+  dark?: boolean;
+  breakBefore?: boolean; // force the accent onto its own line
+}
+const { eyebrow, title, accent, after, lede, id, dark = false, breakBefore = false } = Astro.props;
+---
+
+<header class:list={['head', { dark }]} data-sr>
+  <div class="head__title">
+    <p class="v2-eyebrow">{eyebrow}</p>
+    <h2 class="v2-display" id={id}>
+      {title}{breakBefore ? <br /> : ' '}<span class="v2-serif">{accent}</span>{after && <>{' '}{after}</>}
+    </h2>
+  </div>
+  {lede && <p class="v2-lede head__lede">{lede}</p>}
+  <slot />
+</header>
+
+<style>
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+    column-gap: 40px;
+    align-items: start;
+  }
+  .head__title { display: grid; gap: 22px; max-width: 640px; }
+  .head__lede { padding-top: 56px; }
+  .dark .v2-eyebrow { color: rgba(255, 255, 255, 0.8); }
+  .dark .v2-display { color: #fff; }
+  .dark .v2-serif { color: #c7cbff; }
+  .dark .head__lede { color: rgba(255, 255, 255, 0.78); }
+  @media (max-width: 860px) {
+    .head { grid-template-columns: 1fr; row-gap: 20px; }
+    .head__lede { padding-top: 0; }
+  }
+</style>

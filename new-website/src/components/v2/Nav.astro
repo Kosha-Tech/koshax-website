@@ -1,0 +1,80 @@
+---
+// Floating glass nav (Figma node 8397:684). Fixed to the top so it stays over
+// the pinned home tour and every section below it.
+import '@fontsource/mulish/400.css';
+
+const links = [
+  { label: 'How it works', href: '#how-it-works' },
+  { label: 'For families', href: '#for-families' },
+  { label: 'Privacy', href: '#privacy' },
+  { label: 'FAQ', href: '#faq' },
+];
+---
+
+<header class="nav" aria-label="Site">
+  <div class="nav__bar">
+    <a class="nav__logo" href="/v2" aria-label="Kosha home">
+      <img src="/v2/ui/logomark.svg" width="21" height="21" alt="" />
+      <span>KOSHA</span>
+    </a>
+    <nav aria-label="Primary">
+      <ul class="nav__links">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="nav__right">
+      <a class="nav__cta download-trigger" href="/download" data-placement="v2-nav">
+        Get the app
+        <span class="nav__plate"><img src="/v2/ui/arrow.svg" width="18" height="18" alt="" /></span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 24px 0 auto;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .nav__bar {
+    pointer-events: auto;
+    width: min(var(--v2-content), 100% - 2 * var(--v2-gutter));
+    margin-inline: auto;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 10px 10px 24px;
+    border-radius: var(--v2-r-pill);
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 10px 30px -12px rgba(26, 31, 89, 0.08);
+    -webkit-backdrop-filter: blur(11px);
+    backdrop-filter: blur(11px);
+  }
+  .nav__logo { display: flex; align-items: center; gap: 11.7px; }
+  .nav__logo span {
+    font-family: 'Mulish', var(--v2-font-sans);
+    font-size: 21.5px;
+    letter-spacing: 0.2em;
+    color: #000;
+    line-height: 1;
+  }
+  .nav__links { display: flex; gap: 36px; font-size: 15px; color: var(--v2-on-surface-var); }
+  .nav__links a:hover { color: var(--v2-on-surface); }
+  .nav__right { display: flex; align-items: center; gap: 24px; }
+  .nav__cta {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 6px 6px 6px 20px;
+    border-radius: var(--v2-r-pill);
+    background: var(--v2-on-primary-container); color: #fff;
+    font-size: 15px; font-weight: 500; white-space: nowrap;
+  }
+  .nav__plate { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 20px; background: var(--v2-primary-container); }
+
+  @media (max-width: 900px) {
+    .nav { inset-block-start: 12px; }
+    .nav__links { display: none; }
+    .nav__bar { height: 56px; padding-left: 18px; }
+  }
+</style>

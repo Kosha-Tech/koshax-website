@@ -1,0 +1,87 @@
+---
+// 02 Marquee: what Kosha keeps track of. Figma node 8397:776.
+// Pure-CSS loop: the list is rendered twice and the track slides by half its
+// width, so the second copy lands exactly where the first started.
+// Health, home and money items alternate, so the band isn't only medical.
+const items = [
+  'Medicines on time',
+  'Electricity bills',
+  'BP and sugar',
+  'Gas refills',
+  'Lab reports',
+  'School fees',
+  'Vaccines',
+  'Wi-Fi and phone',
+  'Doctor visits',
+  'Insurance and renewals',
+  'Groceries',
+  'Credit cards',
+  'Check-ups',
+  'Food habits',
+];
+---
+
+<section class="mq" aria-label="What Kosha keeps track of">
+  <div class="mq__viewport">
+    <div class="mq__track">
+      {[false, true].map((dup) => (
+        <ul class="mq__list" aria-hidden={dup ? 'true' : undefined}>
+          {items.map((item, i) => (
+            <li class:list={['mq__item', { alt: i % 2 === 1 }]}>
+              {item}
+              <img src="/v2/marquee/dot.svg" width="8" height="8" alt="" />
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .mq {
+    background: var(--v2-surface-lowest);
+    border-block: 1px solid var(--v2-outline);
+  }
+  /* Edge fades (Figma: 200px white gradients at both ends) */
+  .mq__viewport {
+    --fade: min(200px, 14vw);
+    display: flex;
+    align-items: center;
+    height: 90px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  }
+  .mq__track {
+    display: flex;
+    width: max-content;
+    margin-left: -60px;
+    animation: mq-scroll 60s linear infinite;
+  }
+  .mq:hover .mq__track { animation-play-state: paused; }
+  /* Each copy carries its own trailing gap so -50% loops seamlessly */
+  .mq__list { display: flex; align-items: center; gap: 28px; padding-right: 28px; }
+  .mq__item {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    font-size: clamp(22px, 2.08vw, 30px);
+    line-height: normal;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: var(--v2-on-surface-var);
+  }
+  .mq__item.alt { color: var(--v2-on-surface); }
+  .mq__item img { flex: none; }
+
+  @keyframes mq-scroll {
+    to { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mq__track { animation: none; }
+  }
+  @media (max-width: 860px) {
+    .mq__viewport { height: 72px; }
+  }
+</style>

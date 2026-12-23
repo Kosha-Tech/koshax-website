@@ -1,0 +1,162 @@
+---
+// 10 FAQ. Figma node 8397:1518.
+// One data array feeds both the accordion and the FAQPage JSON-LD.
+// Only the first answer is in Figma; the others are written from product facts.
+const faqs = [
+  {
+    q: 'Does Papa need a smartphone or the app?',
+    a: 'No. Kai talks to parents on WhatsApp, or by a simple call. They reply by text or voice note, and you see it in Kosha.',
+  },
+  {
+    q: 'Which languages does Kai speak?',
+    a: 'Kai speaks Hindi and English today. More languages are coming.',
+  },
+  {
+    q: 'Who can see my family’s health information?',
+    a: 'Only the people each family member chooses. Nothing is shared until they say yes. Each person can turn sharing off for BP, sugar or reports at any time.',
+  },
+  {
+    q: 'Is Kai a doctor?',
+    a: 'No. Kai reminds, it never prescribes. Readings are checked against the lab’s own range, and anything worrying goes to your doctor.',
+  },
+  {
+    q: 'Can we use Kosha if we live in different cities?',
+    a: 'Yes, that is what Kosha is built for. Papa uses WhatsApp, you use the app, and everyone sees the same picture.',
+  },
+  {
+    q: 'Can I use Kosha just for myself?',
+    a: 'Yes. Kosha keeps track of your own medicines, health, bills and renewals.',
+  },
+  {
+    q: 'What does it cost?',
+    a: 'Kosha is free to start. Plans and prices are shown in the app before you pay for anything.',
+  },
+];
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<section class="v2-section faq" id="faq" aria-labelledby="faq-title">
+  <div class="v2-container faq__grid">
+    <div class="faq__head" data-sr>
+      <p class="v2-eyebrow">Questions</p>
+      <h2 class="v2-display" id="faq-title">Things families<br /><span class="v2-serif">ask us.</span></h2>
+      <a class="ask download-trigger" href="/download" data-placement="faq-ask-kai">
+        <span class="kai" aria-hidden="true">
+          <img class="kai__body" src="/v2/faq/kai-body.svg" width="33" height="33" alt="" />
+          <img class="kai__eyes" src="/v2/faq/kai-eyes.svg" width="34" height="34" alt="" />
+        </span>
+        Still unsure? Ask Kai
+      </a>
+    </div>
+
+    <div class="list" data-sr>
+      {faqs.map((f, i) => (
+        <details class="item" name="v2-faq" open={i === 0}>
+          <summary>
+            <h3 class="item__q">{f.q}</h3>
+            <span class="toggle" aria-hidden="true">
+              <img class="toggle__plus" src="/v2/faq/plus.svg" width="16" height="16" alt="" />
+              <img class="toggle__minus" src="/v2/faq/minus.svg" width="16" height="16" alt="" />
+            </span>
+          </summary>
+          <p class="item__a">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+<style>
+  .faq { background: var(--v2-surface-lowest); }
+  .faq__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 620px);
+    column-gap: 40px;
+    align-items: start;
+  }
+  .faq__head { display: grid; gap: 22px; justify-items: start; }
+
+  /* "Still unsure? Ask Kai" pill */
+  .ask {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-top: 19px;
+    padding: 8px 16px 8px 8px;
+    background: var(--v2-surface);
+    border: 1px solid var(--v2-outline);
+    border-radius: var(--v2-r-pill);
+    font-size: 15px; font-weight: 500; line-height: normal;
+    transition: border-color 160ms ease, transform 160ms ease;
+  }
+  .ask:hover { border-color: var(--v2-primary); transform: translateY(-1px); }
+
+  /* Kai mascot, 32px: body (flipped, as in Figma) + face, positions from the Figma frame */
+  .kai { position: relative; width: 32px; height: 32px; flex: none; }
+  .kai__body {
+    position: absolute; left: 0; top: -2.06%;
+    width: 103.35%; height: 104.12%; max-width: none;
+    transform: scaleY(-1);
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.25)) drop-shadow(0 0 17px #fff);
+  }
+  .kai__eyes {
+    position: absolute; left: -7.6%; top: -3%;
+    width: 105.17%; height: 105.17%; max-width: none;
+  }
+
+  /* Accordion */
+  .item { border-top: 1px solid var(--v2-outline); }
+  .item:first-child { border-top: 0; }
+  .item:last-child { border-bottom: 1px solid var(--v2-outline); }
+
+  summary {
+    display: flex; align-items: center; gap: 16px;
+    padding-block: 24px;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .item[open] summary { padding-bottom: 12px; }
+
+  .item__q {
+    flex: 1 1 0; min-width: 0;
+    font-size: 20px; font-weight: 500; line-height: normal; letter-spacing: -0.01em;
+  }
+  .item__a {
+    max-width: 560px;
+    padding-bottom: 24px;
+    font-size: 17px; line-height: 1.6;
+    color: var(--v2-on-surface-var);
+  }
+
+  .toggle {
+    display: grid; place-items: center;
+    width: 36px; height: 36px; flex: none;
+    border-radius: 50%;
+    background: var(--v2-surface);
+    transition: background-color 160ms ease;
+  }
+  .toggle img { grid-area: 1 / 1; }
+  .toggle__minus { display: none; }
+  .item[open] .toggle { background: var(--v2-primary); }
+  .item[open] .toggle__plus { display: none; }
+  .item[open] .toggle__minus { display: block; }
+  summary:hover .toggle { background: var(--v2-primary-container); }
+  .item[open] summary:hover .toggle { background: var(--v2-primary); }
+
+  @media (max-width: 860px) {
+    .faq__grid { grid-template-columns: 1fr; row-gap: 48px; }
+    .ask { margin-top: 6px; }
+    .item__q { font-size: 18px; }
+    .item__a { font-size: 16px; }
+  }
+</style>

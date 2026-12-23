@@ -1,0 +1,436 @@
+---
+// 05 With Kosha: the four tabs of the app (Home, Family, Threads, Explore),
+// then the "Just ask Kai" band. Mock UI and wording follow the family-care
+// app's own screens (client repo, branch family-care: lib/consumer-app/...).
+// Reports have no tab of their own: they live inside a thread's dashboard.
+import SectionHead from './SectionHead.astro';
+
+const A = '/v2/product-grid';
+const CHECK = '/v2/day-with-kai/check.svg';
+
+// Needs you: health, money and home together, as on the real Home tab.
+const needs = [
+  { title: 'Electricity bill', sub: '₹2,340 · due tomorrow', action: 'Pay', tone: 'money' },
+  { title: 'Aarav’s flu shot', sub: 'By tonight', action: 'Confirm', tone: 'health' },
+  { title: 'Gas cylinder', sub: 'Running low at Papa’s', action: 'Book', tone: 'home' },
+];
+const coming = [
+  { when: 'Thu', what: 'Papa’s check-up with Dr. Mehta, 11 am' },
+  { when: '14 Jan', what: 'Health insurance renews, ₹18,200' },
+];
+// Circle: everyone, placed around the family (angle in degrees, 0 = top).
+const circle = [
+  { src: `${A}/avatar-papa.png`, name: 'Papa', state: 'BP high today', tone: 'bad', at: 0 },
+  { src: `${A}/avatar-mummy.png`, name: 'Mummy', state: 'Sugar in range', tone: 'ok', at: 72 },
+  { letter: 'S', name: 'You', state: 'Shivani', tone: 'me', at: 144 },
+  { src: `${A}/avatar-kid.png`, name: 'Aarav', state: 'Flu shot Fri', tone: 'warn', at: 216 },
+  { src: `${A}/avatar-priya.png`, name: 'Priya', state: 'On bills', tone: 'ok', at: 288 },
+];
+const activity = [
+  { who: 'Priya', text: 'paid the insurance, ₹18,200', time: '10:12' },
+  { who: 'Papa', text: 'replied on WhatsApp: “le li beta”', time: '8:05' },
+];
+const threads = [
+  { tag: 'Health', tone: 'health', title: 'Papa’s BP', sub: '158/96 again this morning. Ask Dr. Mehta before Thursday.', needs: true, open: true },
+  { tag: 'Money', tone: 'money', title: 'Care & health bills', sub: 'Insurance renewal ₹18,200 due 14 Jan.', needs: true },
+  { tag: 'School', tone: 'school', title: 'Aarav’s school fee', sub: 'Paid ₹42,500 via UPI.' },
+  { tag: 'Home', tone: 'home', title: 'Groceries, both homes', sub: 'Milk and atta added for Papa’s place.' },
+];
+const docs = [
+  { name: 'Prescription', from: 'Dr. Mehta · 12 Dec' },
+  { name: 'Lipid & KFT', from: 'City Lab · 28 Nov' },
+  { name: 'ECG', from: 'Heart Centre · 2 Nov' },
+];
+const topics = ['Heart & BP', 'Sugar', 'Sleep', 'Nutrition', 'Kids', 'Money'];
+const prompts = ['Medicine reminder', 'Family appointment', 'Today’s tasks', 'Papa ka BP kaisa hai?'];
+const wave = [10, 22, 36, 18, 44, 28, 14, 32, 20, 8, 26, 40, 16];
+---
+
+<section class="v2-section grid-sec" aria-labelledby="grid-title">
+  <div class="v2-container">
+    <SectionHead id="grid-title" eyebrow="With Kosha" title="See your family the way" accent="Kai does." />
+
+    <ul class="bento">
+      <!-- HOME -->
+      <li class="card card--wide" data-sr>
+        <div class="art art--home" aria-hidden="true">
+          <div class="home">
+            <div class="home__left">
+              <div class="greet">
+                <span class="kai kai--sm"><img class="kai__body" src={`${A}/kai-body.svg`} alt="" /><img class="kai__eyes" src={`${A}/kai-eyes.svg`} alt="" /></span>
+                <span><b>Good morning, Shivani</b><small>One call to make, and three quick things.</small></span>
+              </div>
+              <div class="score">
+                <div class="score__ring">
+                  <svg viewBox="0 0 80 80" width="80" height="80">
+                    <circle cx="40" cy="40" r="34" fill="none" stroke="#eceef4" stroke-width="8" />
+                    <circle cx="40" cy="40" r="34" fill="none" stroke="#fdb022" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="77 100" transform="rotate(-90 40 40)" />
+                  </svg>
+                  <b>77</b>
+                </div>
+                <span class="score__t"><b>Family score</b><small><i class="dot dot--warn"></i>1 needs you</small></span>
+                <span class="stack">
+                  <img src={`${A}/avatar-papa.png`} width="26" height="26" alt="" loading="lazy" class="needs" />
+                  <img src={`${A}/avatar-mummy.png`} width="26" height="26" alt="" loading="lazy" />
+                  <img src={`${A}/avatar-priya.png`} width="26" height="26" alt="" loading="lazy" />
+                  <img src={`${A}/avatar-kid.png`} width="26" height="26" alt="" loading="lazy" />
+                </span>
+              </div>
+              <div class="brief">
+                <span><b>Your morning brief</b><small>Five lines, or one minute</small></span>
+                <span class="brief__btns"><i>Read</i><i>Listen</i></span>
+              </div>
+              <div class="soon">
+                <p class="label">Coming up</p>
+                {coming.map((c) => <p class="soon__row"><span>{c.when}</span><b>{c.what}</b></p>)}
+              </div>
+            </div>
+            <div class="home__right">
+              <p class="label">Needs you</p>
+              <div class="bp">
+                <div class="bp__top">
+                  <span class="tile red"><img src={`${A}/heart.svg`} width="20" height="20" alt="" /></span>
+                  <span class="bp__t"><small>Papa · BP · 9:38 am</small><b>158/96 <em>mmHg</em></b></span>
+                  <span class="pill pill--bad">High</span>
+                </div>
+                <div class="btns"><span class="b b--call"><img src={`${A}/phone.svg`} width="14" height="14" alt="" />Call Papa</span><span class="b b--ghost">Open thread</span></div>
+              </div>
+              {needs.map((n) => (
+                <div class="need">
+                  <span class:list={['need__dot', `need__dot--${n.tone}`]}></span>
+                  <span class="need__t"><b>{n.title}</b><small>{n.sub}</small></span>
+                  <span class="b b--soft">{n.action}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div class="card__text">
+          <span class="tab">Home</span>
+          <h3 class="v2-card-title">Your family’s day, in one look</h3>
+          <p class="v2-card-body">Home opens with what needs you first: Papa’s high reading, a bill due tomorrow, a gas refill to book. Everything else waits in a five-line brief.</p>
+        </div>
+      </li>
+
+      <!-- CIRCLE -->
+      <li class="card" data-sr>
+        <div class="art art--circle" aria-hidden="true">
+          <div class="orbit">
+            <span class="orbit__ring"></span>
+            <span class="orbit__core"><b>Sharma family</b><small>5 people · 2 homes</small></span>
+            {circle.map((m) => (
+              <span class:list={['mem', `mem--${m.tone}`]} style={`--a:${m.at}deg`}>
+                <span class="mem__av">{m.src ? <img src={m.src} width="44" height="44" alt="" loading="lazy" /> : <i>{m.letter}</i>}</span>
+                <span class="mem__t"><b>{m.name}</b><small>{m.state}</small></span>
+              </span>
+            ))}
+          </div>
+          <ul class="feed">
+            {activity.map((a) => (
+              <li><span><b>{a.who}</b> {a.text}</span><small>{a.time}</small></li>
+            ))}
+          </ul>
+        </div>
+        <div class="card__text">
+          <span class="tab">Circle</span>
+          <h3 class="v2-card-title">Everyone in one circle</h3>
+          <p class="v2-card-body">Papa, Mummy, Priya and the kids, across two homes. See who needs you and who has handled what. Each person shares only what they choose.</p>
+        </div>
+      </li>
+
+      <!-- EXPLORE -->
+      <li class="card" data-sr>
+        <div class="art art--explore" aria-hidden="true">
+          <ul class="topics">{topics.map((t, i) => <li class:list={{ on: i === 0 }}>{t}</li>)}</ul>
+          <div class="video">
+            <span class="video__play"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff" /></svg></span>
+            <span><b>Checking BP at home, the right way</b><small>4 min · in Hindi</small></span>
+          </div>
+          <div class="program">
+            <span class="program__tag">30 days</span>
+            <b>BP-friendly habits in 30 days</b>
+            <small>Ritu · Nutrition Coach · 4.2k joined</small>
+          </div>
+          <div class="trackers">
+            <span><b>Blood pressure</b><small>Manual · 2 min</small></span>
+            <span><b>Sleep</b><small>Auto from phone</small></span>
+          </div>
+        </div>
+        <div class="card__text">
+          <span class="tab">Explore</span>
+          <h3 class="v2-card-title">Learn, track and get coached</h3>
+          <p class="v2-card-body">Short videos in Hindi, things to track, and plans from real coaches, picked for each person in your family.</p>
+        </div>
+      </li>
+
+      <!-- THREADS (reports live inside a thread) -->
+      <li class="card card--wide" data-sr>
+        <div class="art art--threads" aria-hidden="true">
+          <div class="tlist">
+            <p class="tlist__head"><b>Threads</b><small>9 threads</small></p>
+            <p class="filters"><i class="on">All</i><i>Needs you</i><i>Unread</i></p>
+            {threads.map((t) => (
+              <div class:list={['trow', { open: t.open }]}>
+                <span class:list={['ttag', `ttag--${t.tone}`]}>{t.tag}</span>
+                <span class="trow__t"><b>{t.title}</b><small>{t.sub}</small></span>
+                {t.needs && <i class="dot dot--bad"></i>}
+              </div>
+            ))}
+          </div>
+          <div class="dash">
+            <p class="dash__head"><b>Papa’s BP</b><span class="dash__tabs"><i class="on">Dashboard</i><i>Chat</i></span></p>
+            <div class="dash__stats">
+              <span><small>Average this week</small><b>139/88</b></span>
+              <span><small>Amlodipine 5 mg</small><b>13 of 14 taken</b></span>
+            </div>
+            <p class="dash__label"><span>Reports and documents</span><small>See all 9</small></p>
+            <div class="docs">
+              {docs.map((d) => (
+                <span class="doc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /><path d="M14 3v4h4M9 13h6M9 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg><b>{d.name}</b><small>{d.from}</small></span>
+              ))}
+              <span class="doc doc--add"><b>+ Add</b><small>Photo or PDF</small></span>
+            </div>
+            <p class="dash__kai"><img src={CHECK} width="13" height="13" alt="" />Kai read the lipid report: LDL a little high, the rest in range.</p>
+          </div>
+        </div>
+        <div class="card__text">
+          <span class="tab">Threads</span>
+          <h3 class="v2-card-title">One thread for every worry</h3>
+          <p class="v2-card-body">Papa’s BP, the insurance renewal, Aarav’s school fee. Each thread keeps its readings, bills and reports together, with the right people and Kai in it.</p>
+        </div>
+      </li>
+
+      <!-- JUST ASK KAI -->
+      <li class="ask" data-sr>
+        <span class="ask__glow" aria-hidden="true"></span>
+        <div class="ask__text">
+          <p class="v2-eyebrow ask__eyebrow">Just ask Kai</p>
+          <h3 class="ask__title">Ask anything, in your<br /><span class="v2-serif">own words.</span></h3>
+          <p class="ask__sub">Tap Kai on any tab. Type it, or just say it.</p>
+          <ul class="chips" aria-label="Things you can ask">{prompts.map((p) => <li>{p}</li>)}</ul>
+        </div>
+        <div class="ask__voice" aria-hidden="true">
+          <span class="kai kai--lg"><img class="kai__body" src={`${A}/kai-body.svg`} alt="" /><img class="kai__eyes" src={`${A}/kai-eyes.svg`} alt="" /></span>
+          <div class="wave">{wave.map((h) => <i style={`height:${h}px`}></i>)}</div>
+          <span class="mic"><img src={`${A}/mic.svg`} width="24" height="24" alt="" /></span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .grid-sec :global(.v2-display) { max-width: 8.2em; }
+  .grid-sec :global(.head) { grid-template-columns: 1fr; }
+
+  .bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 88px; }
+  .card {
+    background: var(--v2-surface-lowest);
+    border: 1px solid var(--v2-outline);
+    border-radius: var(--v2-r-card);
+    padding: 10px 10px 28px;
+    overflow: hidden;
+    box-shadow: 0 30px 60px -40px rgba(28, 31, 89, 0.25);
+  }
+  .card--wide { grid-column: span 2; }
+  .card__text { display: grid; justify-items: start; gap: 8px; padding: 24px 18px 0; }
+  .tab { padding: 3px 10px; border-radius: var(--v2-r-pill); background: var(--v2-primary-container); color: var(--v2-primary); font-size: 12px; font-weight: 500; line-height: normal; }
+
+  .art { position: relative; height: 400px; border-radius: var(--v2-r-inner); overflow: hidden; line-height: 1.25; isolation: isolate; }
+  .art::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background-image: radial-gradient(rgba(17, 19, 34, 0.06) 1px, transparent 1.2px); background-size: 16px 16px;
+    mask-image: linear-gradient(to bottom, #000, transparent 90%);
+  }
+  .art--home { background: linear-gradient(150deg, #eef4ff 0%, #f4ebff 75%); }
+  .art--home, .art--circle { height: 420px; }
+  .art--circle { background: linear-gradient(160deg, #edfcf2 0%, #eef4ff 80%); }
+  .art--explore { background: linear-gradient(150deg, #fff6e5 0%, #fef3f2 80%); }
+  .art--threads { background: linear-gradient(150deg, #fef3f2 0%, #fef0c7 80%); }
+
+  /* shared bits */
+  b { font-weight: 600; }
+  small { display: block; font-size: 12px; color: var(--v2-on-surface-var); }
+  .tile { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; }
+  .tile.red { background: var(--v2-error-container); }
+  .pill { padding: 3px 9px; border-radius: var(--v2-r-pill); font-size: 12px; font-weight: 600; }
+  .pill--bad { background: var(--v2-error-container); color: #b42318; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+  .dot--warn { background: #f79009; margin-right: 5px; }
+  .dot--bad { background: var(--v2-error); }
+  .btns { display: flex; gap: 8px; }
+  .b { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: var(--v2-r-pill); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .b--call { background: var(--v2-error); color: #fff; }
+  .b--ghost { background: #fff; border: 1px solid var(--v2-outline); color: var(--v2-on-surface); }
+  .b--soft { background: var(--v2-primary-container); color: var(--v2-primary); }
+  .label { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--v2-muted); }
+  .kai { position: relative; flex: none; display: inline-block; }
+  .kai--sm { width: 40px; height: 40px; }
+  .kai--lg { width: 96px; height: 96px; }
+  .kai__body { position: absolute; left: 0; top: -2%; width: 103%; height: 104%; max-width: none; filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.2)) drop-shadow(0 6px 14px rgba(68, 76, 231, 0.35)); }
+  .kai__eyes { position: absolute; left: -9.9%; top: -2.4%; width: 105%; max-width: none; }
+
+  /* HOME */
+  .home { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; height: 100%; padding: 22px; align-content: start; }
+  .home__left, .home__right { display: grid; align-content: start; gap: 12px; min-width: 0; }
+  .greet { display: flex; align-items: center; gap: 12px; padding: 4px 2px 6px; }
+  .greet b { font-size: 18px; letter-spacing: -0.01em; }
+  .greet small { font-size: 13px; }
+  .score, .brief, .bp, .need {
+    background: #fff; border-radius: 18px; box-shadow: var(--v2-shadow-float);
+  }
+  .score { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+  .score__ring { position: relative; width: 80px; height: 80px; flex: none; }
+  .score__ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 24px; }
+  .score__t b { font-size: 15px; }
+  .score__t small { display: flex; align-items: center; margin-top: 3px; }
+  .stack { display: flex; margin-left: auto; }
+  .stack img { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; margin-left: -8px; object-fit: cover; }
+  .stack img.needs { box-shadow: 0 0 0 2px var(--v2-error); }
+  .brief { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; }
+  .brief b { font-size: 15px; }
+  .brief__btns { display: flex; gap: 6px; }
+  .brief__btns i { font-style: normal; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: var(--v2-r-pill); background: var(--v2-surface); border: 1px solid var(--v2-outline); }
+  .soon { display: grid; gap: 6px; padding-top: 6px; }
+  .soon__row { display: flex; align-items: baseline; gap: 10px; padding: 9px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.7); font-size: 13px; }
+  .soon__row span { flex: none; width: 46px; font-size: 12px; font-weight: 600; color: var(--v2-primary); }
+  .soon__row b { font-weight: 500; }
+  .bp { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid rgba(240, 68, 56, 0.25); }
+  .bp__top { display: flex; align-items: center; gap: 12px; }
+  .bp__t b { font-size: 22px; letter-spacing: -0.01em; }
+  .bp__t em { font-style: normal; font-size: 12px; font-weight: 500; color: var(--v2-muted); }
+  .bp .pill { margin-left: auto; }
+  .need { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 16px; }
+  .need__t { flex: 1; min-width: 0; }
+  .need__dot { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+  .need__dot--money { background: #f79009; }
+  .need__dot--health { background: var(--v2-error); }
+  .need__dot--home { background: var(--v2-success); }
+  .need b { font-size: 14px; }
+
+  /* CIRCLE */
+  .orbit { position: absolute; left: 50%; top: 26px; width: 250px; height: 250px; margin-left: -125px; }
+  .orbit__ring { position: absolute; inset: 22px; border-radius: 50%; border: 1.5px dashed rgba(68, 76, 231, 0.3); }
+  .orbit__core {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    display: grid; justify-items: center; gap: 2px; padding: 14px 16px; border-radius: 18px;
+    background: #fff; box-shadow: var(--v2-shadow-float); text-align: center; white-space: nowrap;
+  }
+  .orbit__core b { font-size: 15px; }
+  .orbit__core small { font-size: 11px; }
+  .mem {
+    --r: 103px;
+    position: absolute; left: 50%; top: 50%;
+    display: grid; justify-items: center; gap: 4px; width: 96px;
+    transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--a))) translateY(14px);
+    text-align: center;
+  }
+  .mem__av { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #fff, 0 8px 18px -8px rgba(28, 31, 89, 0.4); }
+  .mem__av img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+  .mem__av i { font-style: normal; font-weight: 600; font-size: 16px; color: #fff; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--v2-primary); }
+  .mem__av::after { content: ''; position: absolute; right: -1px; bottom: 1px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; }
+  .mem--bad .mem__av::after { background: var(--v2-error); }
+  .mem--ok .mem__av::after { background: var(--v2-success); }
+  .mem--warn .mem__av::after { background: #f79009; }
+  .mem--me .mem__av::after { display: none; }
+  .mem__t { display: grid; line-height: 1.15; padding: 3px 7px; border-radius: 8px; background: rgba(255, 255, 255, 0.85); }
+  .mem__t b { font-size: 12px; }
+  .mem__t small { font-size: 10.5px; white-space: nowrap; }
+  .mem--bad .mem__t small { color: #b42318; }
+  .feed { position: absolute; left: 18px; right: 18px; bottom: 18px; display: grid; gap: 8px; }
+  .feed li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #fff; box-shadow: var(--v2-shadow-float); font-size: 12.5px; color: var(--v2-on-surface-var); }
+  .feed b { color: var(--v2-on-surface); }
+  .feed small { flex: none; font-size: 11px; color: var(--v2-muted); }
+
+  /* EXPLORE */
+  .art--explore { display: grid; align-content: start; gap: 12px; padding: 20px 18px; }
+  .topics { display: flex; flex-wrap: wrap; gap: 6px; }
+  .topics li { padding: 6px 11px; border-radius: var(--v2-r-pill); background: rgba(255, 255, 255, 0.85); border: 1px solid var(--v2-outline); font-size: 12px; font-weight: 500; }
+  .topics li.on { background: var(--v2-on-surface); color: #fff; border-color: var(--v2-on-surface); }
+  .video { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #fff; box-shadow: var(--v2-shadow-float); }
+  .video__play { flex: none; display: grid; place-items: center; width: 64px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, #b54708, #f79009); }
+  .video b { font-size: 14px; }
+  .program { display: grid; gap: 4px; justify-items: start; padding: 14px 16px; border-radius: 16px; color: #fff; background: linear-gradient(135deg, #d92d20, #b42318); box-shadow: 0 16px 30px -18px rgba(180, 35, 24, 0.6); }
+  .program__tag { padding: 2px 8px; border-radius: var(--v2-r-pill); background: rgba(255, 255, 255, 0.22); font-size: 11px; font-weight: 600; }
+  .program b { font-size: 16px; }
+  .program small { color: rgba(255, 255, 255, 0.85); }
+  .trackers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .trackers span { padding: 10px 12px; border-radius: 14px; background: #fff; box-shadow: var(--v2-shadow-float); }
+  .trackers b { font-size: 13px; }
+  .trackers small { font-size: 11px; }
+
+  /* THREADS */
+  .art--threads { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 14px; padding: 18px; }
+  .tlist, .dash { background: #fff; border-radius: 18px; box-shadow: var(--v2-shadow-float); padding: 14px; min-width: 0; }
+  .tlist { display: grid; align-content: start; gap: 8px; }
+  .tlist__head { display: flex; align-items: baseline; gap: 8px; }
+  .tlist__head b { font-size: 17px; }
+  .filters { display: flex; gap: 6px; }
+  .filters i, .dash__tabs i { font-style: normal; font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: var(--v2-r-pill); background: var(--v2-surface); color: var(--v2-on-surface-var); }
+  .filters i.on, .dash__tabs i.on { background: var(--v2-on-surface); color: #fff; }
+  .trow { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 9px 8px; border-radius: 12px; }
+  .trow.open { background: var(--v2-primary-container); }
+  .ttag { align-self: center; font-size: 10.5px; font-weight: 600; padding: 3px 7px; border-radius: 6px; }
+  .ttag--health { background: var(--v2-error-container); color: #b42318; }
+  .ttag--money { background: #fef0c7; color: #b54708; }
+  .ttag--school { background: #f4ebff; color: #6941c6; }
+  .ttag--home { background: var(--v2-success-container); color: var(--v2-on-success-container); }
+  .trow__t { min-width: 0; }
+  .trow__t b { font-size: 13.5px; }
+  .trow__t small { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dash { display: grid; align-content: start; gap: 10px; }
+  .dash__head { display: flex; align-items: center; justify-content: space-between; }
+  .dash__head b { font-size: 16px; }
+  .dash__tabs { display: flex; gap: 4px; }
+  .dash__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dash__stats span { padding: 10px 12px; border-radius: 12px; background: var(--v2-surface); }
+  .dash__stats small { font-size: 11px; }
+  .dash__stats b { font-size: 15px; }
+  .dash__label { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 600; color: var(--v2-on-surface-var); }
+  .dash__label small { color: var(--v2-primary); font-weight: 600; }
+  .docs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .doc { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--v2-outline); color: #b54708; min-width: 0; }
+  .doc svg { grid-row: span 2; flex: none; width: 16px; height: 16px; }
+  .doc b { font-size: 12.5px; color: var(--v2-on-surface); }
+  .doc small { font-size: 10.5px; white-space: nowrap; }
+  .doc--add { display: grid; grid-template-columns: 1fr; border-style: dashed; color: var(--v2-primary); }
+  .doc--add b { color: var(--v2-primary); }
+  .dash__kai { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 12px; background: var(--v2-success-container); color: var(--v2-on-success-container); font-size: 12px; }
+
+  /* JUST ASK KAI */
+  .ask {
+    position: relative; grid-column: 1 / -1; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 40px;
+    padding: 48px 56px; border-radius: 32px;
+    background: linear-gradient(120deg, #2d31a6 0%, #1f2273 100%); color: #fff;
+  }
+  .ask__glow { position: absolute; right: -80px; top: -120px; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(129, 140, 248, 0.45), transparent 65%); pointer-events: none; }
+  .ask__text { position: relative; display: grid; gap: 14px; justify-items: start; }
+  .ask__eyebrow { color: rgba(255, 255, 255, 0.75); }
+  .ask__title { font-size: clamp(30px, 3vw, 42px); font-weight: 400; line-height: 1.08; letter-spacing: -0.03em; }
+  .ask__title .v2-serif { color: #c7d7fe; }
+  .ask__sub { color: rgba(255, 255, 255, 0.75); font-size: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .chips li { padding: 8px 14px; border-radius: var(--v2-r-pill); border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); font-size: 14px; }
+  .ask__voice { position: relative; display: grid; justify-items: center; gap: 18px; }
+  .wave { display: flex; align-items: center; gap: 4px; height: 44px; }
+  .wave i { width: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.8); }
+  .mic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #fff; }
+
+  @media (max-width: 1199px) {
+    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card--wide { grid-column: 1 / -1; }
+  }
+  @media (max-width: 899px) {
+    .bento { grid-template-columns: 1fr; max-width: 560px; margin-inline: auto; margin-top: 56px; }
+    .art { height: auto; min-height: 360px; }
+    .home, .art--threads { grid-template-columns: 1fr; }
+    .stack { display: none; }
+    .score__t b, .score__t small { white-space: nowrap; }
+    .brief { flex-wrap: wrap; }
+    .art--circle { min-height: 420px; }
+    .ask { grid-template-columns: 1fr; padding: 32px 24px; }
+    .ask__voice { grid-auto-flow: column; justify-content: start; align-items: center; }
+    .kai--lg { width: 64px; height: 64px; }
+  }
+</style>

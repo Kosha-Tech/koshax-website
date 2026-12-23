@@ -1,0 +1,21 @@
+<svg width="33.6549" height="33.6549" viewBox="0 0 33.6549 33.6549" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Eye">
+<g id="Ellipse 1797" opacity="0.5" filter="url(#filter0_f_0_68)">
+<circle cx="16.8274" cy="16.8274" r="6.4142" fill="#444CE7"/>
+</g>
+<g id="Right">
+<rect x="22.3184" y="12.469" width="4.15342" height="4.15342" rx="2.07671" fill="#111322"/>
+</g>
+<g id="Left">
+<rect x="11.4497" y="12.783" width="4.15342" height="4.15342" rx="2.07671" fill="#111322"/>
+</g>
+<path id="Lip" d="M20.8159 18.7731C20.8159 18.9206 20.687 19.1207 20.324 19.294C19.9722 19.4619 19.4819 19.5612 18.9608 19.5612C18.4398 19.5612 17.9494 19.4619 17.5976 19.294C17.2346 19.1207 17.1058 18.9206 17.1058 18.7731" stroke-width="0.372561" stroke="#111322"/>
+</g>
+<defs>
+<filter id="filter0_f_0_68" x="-2.38419e-07" y="-2.38419e-07" width="33.6549" height="33.6549" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="5.20661" result="effect1_foregroundBlur_0_68"/>
+</filter>
+</defs>
+</svg>

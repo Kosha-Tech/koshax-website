@@ -1,0 +1,117 @@
+---
+// 07 Who it's for. Figma node 8397:1265.
+import SectionHead from './SectionHead.astro';
+
+// tint: the corner blob and the example chip share one colour per card.
+const people = [
+  { num: '01', title: 'Parents in another city', sub: 'Calls are not enough', icon: 'map', chip: 'Jaipur · 1,200 km away', tint: 'var(--v2-primary-container)' },
+  { num: '02', title: 'Parents at home', sub: 'Medicines, BP and sugar', icon: 'pill', chip: '2 medicines, 8 am and 8 pm', tint: 'var(--v2-error-container)' },
+  { num: '03', title: 'Young kids', sub: 'Vaccines, fevers, growth', icon: 'syringe', chip: 'Flu shot due Fri', tint: 'var(--v2-success-container)' },
+  { num: '04', title: 'Grandparents', sub: 'Falls, memory, company', icon: 'foot', chip: 'Walk logged, 1,800 steps', tint: 'var(--v2-warning-container)' },
+  { num: '05', title: 'Your partner', sub: 'Fitness, sleep, stress', icon: 'heart', chip: '7h 10m sleep, good', tint: '#f4ebff' },
+  { num: '06', title: 'Just you', sub: 'Your health, bills, renewals', icon: 'user', chip: 'Insurance renews 14 Jan', tint: 'var(--v2-primary-container)' },
+];
+---
+
+<section class="v2-section who" aria-labelledby="who-title">
+  <div class="v2-container">
+    <SectionHead
+      id="who-title"
+      eyebrow="Who it’s for"
+      title="Built for every kind"
+      accent="of family."
+      breakBefore
+    />
+
+    <ul class="cards">
+      {people.map((p) => (
+        <li class="card" style={`--tint:${p.tint}`} data-sr>
+          <div class="card__top">
+            <span class="card__num">{p.num}</span>
+            <span class="card__tile"><img src={`/v2/who-for/${p.icon}.svg`} width="28" height="28" alt="" /></span>
+          </div>
+          <h3 class="card__title">{p.title}</h3>
+          <p class="card__sub">{p.sub}</p>
+          <p class="card__chip"><img src={`/v2/who-for/${p.icon}-sm.svg`} width="13" height="13" alt="" />{p.chip}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 100px;
+  }
+  .card {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    justify-items: start;
+    padding: 26px;
+    background: var(--v2-surface-lowest);
+    border: 1px solid var(--v2-outline);
+    border-radius: var(--v2-r-card);
+    overflow: hidden;
+    line-height: normal;
+  }
+  /* Round tinted blob in the top-right corner (Figma: 220px, 59px past the right edge, 71px above) */
+  .card::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: -71px;
+    right: -59px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: var(--tint);
+  }
+  .card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+  }
+  .card__num { padding-top: 2px; font-size: 14px; color: var(--v2-muted); }
+  .card__tile {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-right: 2px;
+    border-radius: 20px;
+    background: var(--v2-surface-lowest);
+    box-shadow: 0 10px 20px -8px rgba(26, 26, 77, 0.1);
+  }
+  .card__title {
+    margin-top: 26px;
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .card__sub { margin-top: 9px; font-size: 16px; color: var(--v2-on-surface-var); }
+  .card__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 17px;
+    padding: 6px 12px 6px 10px;
+    border-radius: var(--v2-r-pill);
+    background: var(--tint);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  @media (max-width: 1100px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 56px; }
+  }
+  @media (max-width: 640px) {
+    .cards { grid-template-columns: 1fr; }
+    .card { padding: 22px; }
+    .card__title { font-size: 24px; }
+  }
+</style>

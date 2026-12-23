@@ -1,0 +1,40 @@
+/* Website v2 tokens. Values come from the Figma file "Kosha Product - Nov 2026",
+   frame "Kosha website V2 · home story, desktop 1440 · realistic home".
+   Names mirror the Figma variables (Surface/*, Primary/*, ...). */
+:root {
+  /* Colour: Figma variables */
+  --v2-surface: #f9f9fb;                 /* Surface/Surface Container Medium (page) */
+  --v2-surface-lowest: #ffffff;          /* Surface/Surface Container Lowest (cards) */
+  --v2-on-surface: #111322;              /* Surface/On Surface */
+  --v2-on-surface-var: #4a5578;          /* Surface/On Surface Var */
+  --v2-muted: #7a8194;                   /* small captions in mock UI */
+  --v2-outline: #dcdfea;                 /* Border/Outline Variant */
+  --v2-primary: #444ce7;                 /* Primary/Primary */
+  --v2-primary-container: #eef4ff;       /* Primary/Primary-Container */
+  --v2-on-primary-container: #2d31a6;    /* Primary/On-Primary-Container (buttons, dark bands) */
+  --v2-success: #16b364;
+  --v2-success-container: #edfcf2;
+  --v2-on-success-container: #095c37;
+  --v2-error: #f04438;
+  --v2-error-container: #fef3f2;
+  --v2-warning-container: #fef0c7;
+
+  /* Type */
+  --v2-font-sans: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --v2-font-serif: 'Instrument Serif', Georgia, serif;
+
+  /* Layout: 1240 content on a 1440 canvas (100px gutters) */
+  --v2-content: 1240px;
+  --v2-gutter: clamp(20px, 6.95vw, 100px);
+  --v2-section-pad: clamp(72px, 9.7vw, 140px);
+
+  /* Radii */
+  --v2-r-card: 26px;
+  --v2-r-inner: 18px;
+  --v2-r-chip: 16px;
+  --v2-r-pill: 999px;
+
+  /* Shadows */
+  --v2-shadow-float: 0 14px 30px -12px rgba(28, 31, 89, 0.1);
+  --v2-shadow-card: 0 24px 60px -30px rgba(28, 31, 89, 0.18);
+}

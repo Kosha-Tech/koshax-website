@@ -1,0 +1,115 @@
+---
+// 12 Footer. Figma node 8397:1614.
+// Items without a destination yet (About) render as
+// plain text, not dead links.
+type Item = { label: string; href?: string };
+const columns: { title: string; items: Item[] }[] = [
+  {
+    title: 'Product',
+    items: [
+      { label: 'How it works', href: '#how-it-works' },
+      { label: 'For families', href: '#for-families' },
+      { label: 'Privacy', href: '#privacy' },
+      { label: 'FAQ', href: '#faq' },
+    ],
+  },
+  {
+    title: 'Company',
+    items: [
+      { label: 'About' },
+      { label: 'Privacy policy', href: '/privacy' },
+      { label: 'Terms of service', href: '/terms' },
+    ],
+  },
+];
+---
+
+<footer class="footer">
+  <div class="v2-container">
+    <div class="footer__top">
+      <div class="brand">
+        <a href="/" class="brand__logo"><img src="/v2/footer/logo.svg" width="126" height="28" alt="Kosha" /></a>
+        <p class="brand__tag">Family care, with Kai.<br />Look after the people you love, together.</p>
+      </div>
+
+      {columns.map((col) => (
+        <nav class="col" aria-label={col.title}>
+          <p class="col__title">{col.title}</p>
+          <ul>
+            {col.items.map((it) => (
+              <li>{it.href ? <a href={it.href}>{it.label}</a> : <span>{it.label}</span>}</li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+
+      <div class="col">
+        <p class="col__title">Contact</p>
+        <ul>
+          <li><a href="mailto:care@koshax.com">care@koshax.com</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="copy">© 2026 Kosha. Made in India, for families who care from near and far.</p>
+  </div>
+
+  <p class="wordmark" aria-hidden="true">KOSHA</p>
+</footer>
+
+<style>
+  .footer {
+    overflow: hidden;
+    padding-top: 40px;
+    background: var(--v2-surface);
+  }
+  .footer__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px 220px 180px;
+    column-gap: 0;
+    padding-top: 55px;
+    border-top: 1px solid var(--v2-outline);
+  }
+
+  .brand { display: grid; gap: 20px; align-content: start; }
+  .brand__logo { justify-self: start; }
+  .brand__tag { max-width: 320px; font-size: 16px; line-height: 1.55; color: var(--v2-on-surface-var); }
+
+  .col { display: grid; gap: 12px; align-content: start; line-height: normal; }
+  .col ul { display: grid; gap: 12px; }
+  .col__title {
+    font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--v2-muted);
+  }
+  .col a, .col span { font-size: 15px; color: var(--v2-on-surface); }
+  .col a { transition: color 160ms ease; }
+  .col a:hover { color: var(--v2-primary); }
+
+  .copy { margin-top: 22px; font-size: 13px; line-height: normal; color: var(--v2-muted); }
+
+  /* Giant faded wordmark, cut off by the bottom of the page */
+  .wordmark {
+    margin: 34px 0 -0.22em;
+    text-align: center;
+    font-size: min(300px, 20.8vw);
+    font-weight: 300;
+    line-height: normal;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    background: linear-gradient(to bottom, #c7d7fe, var(--v2-surface));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    user-select: none;
+  }
+
+  @media (max-width: 1100px) {
+    .footer__top { grid-template-columns: minmax(0, 1fr) repeat(3, minmax(0, 170px)); }
+  }
+  @media (max-width: 860px) {
+    .footer__top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; padding-top: 40px; }
+    .brand { grid-column: 1 / -1; }
+    .copy { margin-top: 40px; }
+    .wordmark { margin-top: 24px; }
+  }
+</style>

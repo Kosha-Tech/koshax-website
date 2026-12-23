@@ -1,0 +1,28 @@
+<svg width="80" height="80" viewBox="20 12 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g>
+<g id="09 Works with what you use">
+<g id="App grid">
+<g id="WhatsApp">
+<g clip-path="url(#clip0_8297_328)">
+<rect x="20" y="12" width="80" height="80" rx="20" fill="url(#paint0_linear_8297_328)"/>
+<g id="Glyph">
+<path id="Vector" d="M80 50.5C80 61.5457 71.0457 70.5 60 70.5C48.9543 70.5 40 61.5457 40 50.5C40 39.4543 48.9543 30.5 60 30.5C71.0457 30.5 80 39.4543 80 50.5Z" stroke-width="5" stroke="white"/>
+<path id="Vector_2" d="M41.5 61L37.5 74L50.5 69.5L41.5 61Z" fill="white"/>
+<path id="Vector_3" d="M54.8551 49.3583C56.2375 52.0751 58.4647 54.2927 61.1815 55.6847L63.2935 53.5727C63.5527 53.3135 63.9367 53.2271 64.2727 53.3423C65.3479 53.6975 66.5095 53.8895 67.6999 53.8895C68.2279 53.8895 68.6599 54.3215 68.6599 54.8495V58.1999C68.6599 58.7279 68.2279 59.1599 67.6999 59.1599C58.6855 59.1599 51.3799 51.8543 51.3799 42.8399C51.3799 42.3119 51.8119 41.8799 52.3399 41.8799H55.6999C56.2279 41.8799 56.6599 42.3119 56.6599 42.8399C56.6599 44.0399 56.8519 45.1919 57.2071 46.2671C57.3127 46.6031 57.2359 46.9775 56.9671 47.2463L54.8551 49.3583Z" fill="white"/>
+</g>
+</g>
+<rect x="20.5" y="12.5" width="79" height="79" rx="19.5" stroke="#0F1433" stroke-opacity="0.06"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_8297_328" x1="60" y1="12" x2="60" y2="92" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5FFC7B"/>
+<stop offset="1" stop-color="#28D146"/>
+</linearGradient>
+<clipPath id="clip0_8297_328">
+<rect x="20" y="12" width="80" height="80" rx="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>

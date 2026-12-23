@@ -1,0 +1,111 @@
+---
+// Layout for website v2 (the "home story" design). Kept separate from
+// Layout.astro so v2 can ship its own fonts and styles without touching the
+// live homepage. Analytics and the download-CTA handler mirror Layout.astro:
+// keep the two in step until v2 replaces v1.
+import '@fontsource-variable/archivo';
+import '@fontsource/instrument-serif/400-italic.css';
+import '../styles/v2/tokens.css';
+import '../styles/v2/base.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const {
+  title = 'Kosha · Everything your family runs on, finds one home',
+  description = 'Kai keeps track of medicines, readings, reports, vaccines and bills around your home, and talks to parents on WhatsApp in their language.',
+  noindex = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="256x256" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Analytics: same tags as Layout.astro -->
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-3WDKJGDDK3"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-3WDKJGDDK3');
+    </script>
+    <script is:inline>
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window,document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '1474144767724727');
+      fbq('track', 'PageView');
+    </script>
+    <noscript>
+      <img height="1" width="1" style="display:none"
+        src="https://www.facebook.com/tr?id=1474144767724727&ev=PageView&noscript=1"/>
+    </noscript>
+    <script is:inline>
+      (function(c,l,a,r,i,t,y){
+          c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+          t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+          y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+      })(window, document, "clarity", "script", "wu4s52pv0b");
+    </script>
+  </head>
+  <body>
+    <slot />
+
+    <script>
+      // Download CTAs (.download-trigger): same behaviour as Layout.astro.
+      const APP_STORE_URL = 'https://apps.apple.com/in/app/koshax/id6761248820';
+      const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.koshax.ai&hl=en_IN';
+      const detectPlatform = () => {
+        const ua = navigator.userAgent || '';
+        const isIpadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+        if (/iPhone|iPad|iPod/.test(ua) || isIpadOS) return 'ios';
+        if (/Android/i.test(ua)) return 'android';
+        return 'other';
+      };
+      document.querySelectorAll<HTMLAnchorElement>('.download-trigger').forEach((a) => {
+        a.addEventListener('click', (e) => {
+          const platform = detectPlatform();
+          const meta = { placement: a.dataset.placement || 'unknown', platform, site: 'v2' };
+          const w = window as any;
+          w.fbq?.('trackCustom', 'ClickDownloadCTA', meta);
+          w.gtag?.('event', 'click_download_cta', meta);
+          if (platform === 'ios') { e.preventDefault(); window.location.href = APP_STORE_URL; }
+          else if (platform === 'android') { e.preventDefault(); window.location.href = PLAY_STORE_URL; }
+        });
+      });
+    </script>
+
+    <script>
+      // Scroll reveal: content stays visible without JS or with reduced motion.
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const targets = document.querySelectorAll<HTMLElement>('[data-sr]');
+      if (!reduce && targets.length && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('v2-sr-ready');
+        const io = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+          }
+        }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
+        targets.forEach((el) => io.observe(el));
+      }
+    </script>
+  </body>
+</html>

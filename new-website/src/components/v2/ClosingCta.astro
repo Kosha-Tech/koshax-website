@@ -1,0 +1,156 @@
+---
+// 11 Your turn: closing CTA (dark band). Figma node 8397:1576.
+// Figma's two dashed "store badge" placeholders are real store links here.
+import Arrow from './Arrow.astro';
+
+const checks = ['Parents don’t need the app', 'Hindi and English', 'You choose what is shared'];
+const rings = [220, 350, 480, 610, 740];
+---
+
+<section class="closing" aria-labelledby="closing-title">
+  <div class="v2-container">
+    <div class="band" data-sr>
+      <div class="band__text">
+        <p class="v2-eyebrow">Your turn</p>
+        <h2 class="v2-display" id="closing-title">Start with one<br />person <span class="v2-serif">you love.</span></h2>
+        <p class="band__sub">Add Papa, Mummy or just yourself. Kai takes it from there.</p>
+        <a class="v2-btn v2-btn--light download-trigger" href="/download" data-placement="closing-cta">
+          Get the app
+          <span class="v2-btn__arrow"><Arrow /></span>
+        </a>
+        <ul class="checks">
+          {checks.map((c) => (
+            <li><img src="/v2/closing-cta/check.svg" width="16" height="16" alt="" />{c}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="band__art">
+        <div class="stage" aria-hidden="true">
+          <img class="glow" src="/v2/closing-cta/glow.svg" width="880" height="880" alt="" />
+          {rings.map((d) => (
+            <img class="ring" src={`/v2/closing-cta/ring-${d}.svg`} width={d} height={d} alt="" />
+          ))}
+          <span class="kai">
+            <img class="kai__body" src="/v2/closing-cta/kai-body.svg" width="176" height="177" alt="" />
+            <img class="kai__eyes" src="/v2/closing-cta/kai-eyes.svg" width="179" height="179" alt="" />
+          </span>
+        </div>
+
+        <ul class="stores" aria-label="Download Kosha">
+          <li>
+            <a class="store" href="https://apps.apple.com/in/app/koshax/id6761248820" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M16.37 12.62c-.02-2.43 1.99-3.6 2.08-3.66-1.13-1.66-2.9-1.89-3.53-1.91-1.5-.15-2.93.88-3.69.88-.77 0-1.94-.86-3.19-.84-1.64.03-3.15.95-4 2.42-1.7 2.96-.43 7.33 1.23 9.73.81 1.17 1.78 2.49 3.04 2.44 1.22-.05 1.68-.79 3.16-.79 1.47 0 1.89.79 3.18.77 1.31-.03 2.14-1.2 2.94-2.38.93-1.36 1.31-2.68 1.33-2.75-.03-.01-2.55-.98-2.55-3.91zM13.96 5.49c.67-.81 1.12-1.94 1-3.06-.96.04-2.13.64-2.83 1.45-.62.72-1.17 1.87-1.02 2.97 1.07.08 2.17-.55 2.85-1.36z" />
+              </svg>
+              App Store
+            </a>
+          </li>
+          <li>
+            <a class="store" href="https://play.google.com/store/apps/details?id=com.koshax.ai&hl=en_IN" target="_blank" rel="noopener">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M4.2 2.3c-.25.27-.4.68-.4 1.2v17c0 .52.15.93.4 1.2l.07.06L13.8 12.2v-.22L4.27 2.24l-.07.06zM16.98 15.38l-3.18-3.18v-.22l3.18-3.18.07.04 3.77 2.14c1.08.61 1.08 1.61 0 2.22l-3.77 2.14-.07.04zM17.05 15.34 13.8 12.09 4.2 21.7c.36.38.94.42 1.61.05l11.24-6.41M17.05 8.84 5.81 2.43c-.67-.38-1.25-.33-1.61.05l9.6 9.6 3.25-3.24z" />
+              </svg>
+              Google Play
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .closing { padding-block: 70px; }
+
+  .band {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 560px;
+    min-height: 560px;
+    border-radius: 32px;
+    overflow: hidden;
+    background: linear-gradient(149deg, var(--v2-on-primary-container) 0%, #151747 71.4%);
+    color: #fff;
+    isolation: isolate;
+  }
+
+  .band__text {
+    position: relative; z-index: 1;
+    display: grid; justify-items: start; align-content: start;
+    padding: 96px 0 96px 80px;
+  }
+  .band__text .v2-eyebrow { color: #c7d7fe; }
+  .band__text .v2-display { margin-top: 22px; color: #fff; }
+  .band__text .v2-serif { color: #c7d7fe; }
+  .band__sub {
+    margin-top: 24px;
+    max-width: 520px;
+    font-size: 20px; line-height: 1.3;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .band__text .v2-btn { margin-top: 34px; height: 52px; }
+
+  .checks {
+    display: flex; flex-wrap: wrap; gap: 10px 22px;
+    margin-top: 38px;
+    font-size: 15px; line-height: normal;
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .checks li { display: flex; align-items: center; gap: 6px; }
+
+  /* Art: Kai sits at the centre of the right 560px; rings and glow are centred on Kai */
+  .band__art { position: relative; }
+  .stage {
+    position: absolute; left: 50%; top: 50%;
+    width: 170px; height: 170px;
+    translate: -50% -50%;
+  }
+  .stage > img { position: absolute; left: 50%; top: 50%; max-width: none; translate: -50% -50%; }
+  .glow { width: 880px; height: 880px; margin: -40px 0 0 40px; }
+
+  .kai { position: absolute; inset: 0; }
+  .kai__body {
+    position: absolute; left: 0; top: -2.06%;
+    width: 103.35%; height: 104.12%; max-width: none;
+    transform: scaleY(-1);
+    filter: drop-shadow(0 0 5.7px rgba(0, 0, 0, 0.25)) drop-shadow(0 0 90px #fff);
+  }
+  .kai__eyes {
+    position: absolute; left: -9.05%; top: -2.19%;
+    width: 105.17%; height: 105.17%; max-width: none;
+  }
+
+  .stores {
+    position: absolute; left: 0; right: 0; bottom: 52px;
+    display: flex; justify-content: center; gap: 10px;
+  }
+  .store {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px;
+    border-radius: var(--v2-r-pill);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-size: 13px; font-weight: 500; line-height: normal;
+    color: rgba(255, 255, 255, 0.9);
+    transition: background-color 160ms ease;
+  }
+  .store:hover { background: rgba(255, 255, 255, 0.18); }
+
+  @media (max-width: 1100px) {
+    .band { grid-template-columns: minmax(0, 1fr) 380px; }
+    .band__text { padding: 72px 0 72px 56px; }
+  }
+  @media (max-width: 860px) {
+    .closing { padding-block: 48px; }
+    .band { grid-template-columns: 1fr; min-height: 0; border-radius: 26px; }
+    .band__text { padding: 48px 24px 0; }
+    .band__art {
+      display: grid; justify-items: center; align-content: end;
+      height: 360px;
+    }
+    .stores { position: static; padding-bottom: 32px; }
+  }
+</style>

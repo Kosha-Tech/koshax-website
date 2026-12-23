@@ -1,0 +1,40 @@
+---
+// Website v2: the "home story" homepage (Figma: Kosha Product - Nov 2026,
+// "Kosha website V2 · home story, desktop 1440 · realistic home").
+// Served at /v2 and marked noindex until it replaces the v1 homepage.
+import V2Layout from '../layouts/V2Layout.astro';
+import Nav from '../components/v2/Nav.astro';
+import HomeTour from '../components/v2/HomeTour.astro';
+import Marquee from '../components/v2/Marquee.astro';
+import Today from '../components/v2/Today.astro';
+import DayWithKai from '../components/v2/DayWithKai.astro';
+import ProductGrid from '../components/v2/ProductGrid.astro';
+import ForParents from '../components/v2/ForParents.astro';
+import WhoFor from '../components/v2/WhoFor.astro';
+import Privacy from '../components/v2/Privacy.astro';
+import WorksWith from '../components/v2/WorksWith.astro';
+import Faq from '../components/v2/Faq.astro';
+import ClosingCta from '../components/v2/ClosingCta.astro';
+import Footer from '../components/v2/Footer.astro';
+---
+
+<V2Layout noindex>
+  <Nav />
+  <main>
+    <HomeTour />
+    <Marquee />
+    <Today />
+    <span class="v2-anchor" id="how-it-works"></span>
+    <DayWithKai />
+    <ProductGrid />
+    <ForParents />
+    <span class="v2-anchor" id="for-families"></span>
+    <WhoFor />
+    <span class="v2-anchor" id="privacy"></span>
+    <Privacy />
+    <WorksWith />
+    <Faq />
+    <ClosingCta />
+  </main>
+  <Footer />
+</V2Layout>

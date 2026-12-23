@@ -1,0 +1,208 @@
+---
+// 06 For parents: WhatsApp, in Hindi (dark band). Figma node 8397:1189.
+const A = '/v2/for-parents';
+
+const steps = [
+  { n: '01', title: 'Kai asks, gently', body: 'At the times Papa chooses. Never more than he wants.' },
+  { n: '02', title: 'Papa replies', body: 'A word, a number or a voice note is enough.' },
+  { n: '03', title: 'You see it', body: 'Logged for the family. Only what he agrees to share.' },
+];
+const rings = [300, 440, 580, 720, 860, 1000];
+const wave = [8, 14, 22, 12, 26, 18, 10, 20, 14, 6, 16, 24, 10, 8, 14, 18];
+---
+
+<section class="parents" aria-labelledby="parents-title">
+  <div class="band">
+    <div class="bg" aria-hidden="true">
+      <span class="glow"></span>
+      {rings.map((d) => <span class="ring" style={`width:${d}px;height:${d}px`}></span>)}
+    </div>
+
+    <div class="v2-container inner">
+      <div class="copy" data-sr>
+        <p class="v2-eyebrow eyebrow">For parents</p>
+        <h2 class="v2-display title" id="parents-title">Papa doesn’t need<br /><span class="v2-serif">the app.</span></h2>
+        <p class="lede">Kai talks to parents on WhatsApp, in the language they use at home. They reply the way they always do, by text or voice note.</p>
+        <ol class="steps">
+          {steps.map((s) => (
+            <li>
+              <span class="steps__n">{s.n}</span>
+              <div>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="stage" data-sr>
+        <div class="chat" role="img" aria-label="WhatsApp chat: Kai asks Papa in Hindi if he took his BP tablet, Papa replies yes with a reading of 128/82, and it is logged for the family.">
+          <div class="who">
+            <span class="kai">
+              <img class="kai__body" src={`${A}/kai-body.svg`} alt="" />
+              <img class="kai__eyes" src={`${A}/kai-eyes.svg`} alt="" />
+            </span>
+            <span class="who__t"><b>Kai</b><small>WhatsApp · Papa’s chat</small></span>
+          </div>
+
+          <div class="bubble in">
+            <p class="hi" lang="hi">पापा जी, नमस्ते! BP की दवाई ले ली?</p>
+            <p class="en">Papa ji, namaste! Taken your BP tablet?</p>
+            <p class="time">8:00 am</p>
+          </div>
+
+          <div class="bubble out">
+            <p class="hi" lang="hi">हाँ बेटा, ले ली। BP 128/82 है।</p>
+            <p class="en">Yes, took it. BP is 128/82.</p>
+            <p class="time">8:05 am</p>
+          </div>
+
+          <div class="bubble out voice">
+            <span class="play"><img src={`${A}/play.svg`} width="14" height="14" alt="" /></span>
+            <span class="wave">{wave.map((h) => <i style={`height:${h}px`}></i>)}</span>
+            <span class="dur">0:07</span>
+          </div>
+
+          <div class="logged">
+            <span class="logged__ic"><img src={`${A}/check.svg`} width="16" height="16" alt="" /></span>
+            <span class="logged__t"><b>Logged for the family · 8:05 am</b><small>Priya and you can see it. Nobody needs to call.</small></span>
+          </div>
+        </div>
+
+        <ul class="langs" aria-label="Languages">
+          <li lang="hi" class="deva">हिंदी</li>
+          <li>English</li>
+          <li class="soon">More languages soon</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .parents { padding: 20px 16px; }
+  .band {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 32px;
+    background: linear-gradient(142deg, #151747 0%, var(--v2-on-primary-container) 71%);
+    color: #fff;
+  }
+
+  /* Concentric rings + glow, centred behind the chat (Figma: centre at
+     1080, 410 of the 1408 x 820 band) */
+  .bg { position: absolute; z-index: -1; left: calc(100% - 328px); top: 410px; width: 0; height: 0; }
+  .bg > span { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); }
+  .ring { border: 1px solid rgba(255, 255, 255, 0.06); }
+  .glow {
+    left: 30px; top: -20px;
+    width: 700px; height: 700px;
+    background: rgba(97, 114, 243, 0.45);
+    filter: blur(60px);
+  }
+
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 524px);
+    column-gap: 40px;
+    padding-block: 110px 74px;
+  }
+
+  .eyebrow { color: #c7d7fe; }
+  .title { margin-top: 22px; color: #fff; white-space: nowrap; }
+  .title .v2-serif { color: #c7d7fe; }
+  .lede {
+    max-width: 470px;
+    margin-top: 20px;
+    font-size: clamp(17px, 1.39vw, 20px);
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  .steps { max-width: 470px; margin-top: 77px; }
+  .steps li {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    padding: 20px 0 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    min-height: 96px;
+    line-height: normal;
+  }
+  .steps__n { padding-top: 4px; font-size: 15px; color: #c7d7fe; }
+  .steps h3 { font-size: 22px; font-weight: 500; letter-spacing: -0.015em; }
+  .steps p { max-width: 330px; margin-top: 8px; font-size: 15px; color: rgba(255, 255, 255, 0.65); }
+
+  /* Chat mock */
+  .stage { padding-top: 30px; line-height: normal; }
+  .chat { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; max-width: 500px; }
+  .who { display: flex; align-items: center; gap: 12px; padding-bottom: 6px; }
+  .kai { position: relative; flex: none; width: 44px; height: 44px; }
+  .kai__body {
+    position: absolute; left: 0; top: -2.06%;
+    width: 103.35%; height: 104.12%; max-width: none;
+    filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.25)) drop-shadow(0 0 10px rgba(255, 255, 255, 0.7));
+  }
+  .kai__eyes { position: absolute; left: -9.86%; top: -2.43%; width: 105.2%; max-width: none; }
+  .who__t { display: grid; gap: 1px; }
+  .who__t b { font-size: 16px; font-weight: 600; }
+  .who__t small { font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+
+  .bubble {
+    display: grid; gap: 4px;
+    max-width: 100%;
+    padding: 12px 16px 10px;
+    color: var(--v2-on-surface);
+    box-shadow: 0 20px 40px -16px rgba(13, 13, 51, 0.25);
+  }
+  .bubble.in { background: #fff; border-radius: 4px 20px 20px 20px; }
+  .bubble.out { background: #dcf8c6; border-radius: 20px 4px 20px 20px; }
+  .hi, .deva { font-family: 'Archivo Variable', 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Mangal', sans-serif; }
+  .hi { font-size: 19px; }
+  .en { font-size: 13px; color: var(--v2-on-surface-var); }
+  .time { font-size: 11px; color: var(--v2-muted); }
+
+  .voice { display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 10px; }
+  .play { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--v2-success); }
+  .wave { display: flex; align-items: center; gap: 3px; height: 26px; }
+  .wave i { flex: none; width: 3px; border-radius: 2px; background: var(--v2-success); }
+  .dur { font-size: 12px; color: var(--v2-on-surface-var); }
+
+  .logged {
+    display: flex; align-items: center; gap: 10px;
+    max-width: 100%;
+    padding: 12px 16px 12px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .logged__ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 11px; background: var(--v2-success); }
+  .logged__t { display: grid; gap: 1px; }
+  .logged__t b { font-size: 15px; font-weight: 600; }
+  .logged__t small { font-size: 13px; color: rgba(255, 255, 255, 0.65); }
+
+  .langs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+  .langs li {
+    padding: 6px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--v2-r-pill);
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 14px; font-weight: 500;
+  }
+  .langs .soon { border-style: dashed; background: none; font-weight: 400; color: rgba(255, 255, 255, 0.65); }
+
+  @media (max-width: 1100px) {
+    .inner { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); }
+    .title { white-space: normal; }
+  }
+
+  @media (max-width: 900px) {
+    .parents { padding: 12px; }
+    .band { border-radius: 26px; }
+    .inner { grid-template-columns: 1fr; row-gap: 56px; padding-block: 64px 56px; }
+    .steps { margin-top: 48px; }
+    .stage { padding-top: 0; }
+    .bg { left: 50%; top: auto; bottom: 260px; }
+  }
+</style>

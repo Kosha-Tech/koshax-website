@@ -1,0 +1,26 @@
+<svg width="80" height="80" viewBox="20 12 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g>
+<g id="09 Works with what you use">
+<g id="App grid">
+<g id="Telegram">
+<g clip-path="url(#clip0_8297_328)">
+<rect x="20" y="12" width="80" height="80" rx="20" fill="url(#paint0_linear_8297_328)"/>
+<g id="Glyph">
+<path id="Vector" d="M54.0489 65.2326L54.6229 56.5611L70.3669 42.3751C71.0639 41.7396 70.2234 41.4321 69.3009 41.9856L49.8669 54.2651L41.4619 51.6001C39.6579 51.0876 39.6374 49.8371 41.8719 48.9351L74.6104 36.3071C76.1069 35.6306 77.5419 36.6761 76.9679 38.9721L71.3919 65.2326C71.0024 67.0981 69.8749 67.5491 68.3169 66.6881L59.8299 60.4151L55.7504 64.3716C55.2789 64.8431 54.8894 65.2326 54.0489 65.2326Z" fill="white"/>
+</g>
+</g>
+<rect x="20.5" y="12.5" width="79" height="79" rx="19.5" stroke="#0F1433" stroke-opacity="0.06"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_8297_328" x1="60" y1="12" x2="60" y2="92" gradientUnits="userSpaceOnUse">
+<stop stop-color="#37BBFE"/>
+<stop offset="1" stop-color="#007DBB"/>
+</linearGradient>
+<clipPath id="clip0_8297_328">
+<rect x="20" y="12" width="80" height="80" rx="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>
