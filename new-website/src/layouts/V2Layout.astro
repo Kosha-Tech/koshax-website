@@ -15,7 +15,7 @@ interface Props {
 }
 
 const {
-  title = 'Kosha · Everything your family runs on, finds one home',
+  title = 'Kosha Life OS',
   description = 'Kai keeps track of medicines, readings, reports, vaccines and bills around your home, and talks to parents on WhatsApp in their language.',
   noindex = false,
 } = Astro.props;
@@ -30,9 +30,9 @@ const {
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="256x256" href="/favicon.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/v2/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="256x256" href="/v2/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/v2/apple-touch-icon.png" />
 
     <!-- Analytics: same tags as Layout.astro -->
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-3WDKJGDDK3"></script>
